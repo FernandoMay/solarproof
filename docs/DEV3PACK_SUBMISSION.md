@@ -6,18 +6,18 @@ NikoSun SolarProof is a Solana Mobile application for discovering solar projects
 ## Be transparent about lineage
 Describe it as a new Solana implementation informed by the existing NikoSun Stellar prototype. Do not claim that the original Stellar deployment is a Solana deployment or that Stellar balances / assets were migrated.
 
-## Submission assets
-- [ ] Project name and concise description.
-- [ ] Public source repository.
-- [ ] Short demo video.
-- [ ] Android build / install instructions.
-- [ ] Devnet program ID.
-- [ ] At least one successful Devnet transaction.
-- [ ] Explorer links.
-- [ ] Screenshots of mobile app.
-- [ ] README with architecture and limitations.
-- [ ] Team / builder attribution.
-- [ ] Confirm current event eligibility and submission rules from official event portal.
+## Submission assets (filled)
+- [x] Project name: NikoSun SolarProof — "Discover. Verify. Participate. Prove."
+- [x] Public source repository: https://github.com/FernandoMay/solarproof (branch `solarproof-foundation`)
+- [ ] Short demo video — script in `docs/DEMO_SCRIPT.md`; recording not captured in this environment.
+- [x] Android build / install instructions: `apps/mobile/README.md` + `docs/MOBILE.md`; APK `apps/mobile/android/app/build/outputs/apk/debug/app-debug.apk` (sha256 `3b621b92646f6eb5789f9ae4ac93d403c9f88ad2ecd27542157f85eff8cc6db8`).
+- [x] Devnet program ID: `BbuLUjYJTKv6QVxxaG4cCQhbiZR1DqBgYGk4RCtH22Tu`
+- [x] Successful Devnet transactions: initialize `38fBsti3…`, create_project `2E4G2q67…`, commit_evidence `YSSRcKBi…` (see `evidence/devnet/transactions.md`)
+- [x] Explorer links: https://explorer.solana.com/address/BbuLUjYJTKv6QVxxaG4cCQhbiZR1DqBgYGk4RCtH22Tu?cluster=devnet
+- [ ] Screenshots of mobile app — none captured (no device run).
+- [x] README with architecture and limitations.
+- [ ] Team / builder attribution — to be filled by submitter.
+- [ ] Confirm current event eligibility and submission rules from official event portal (not done in this environment).
 
 ## Claims policy
 Allowed:

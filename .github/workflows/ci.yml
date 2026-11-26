@@ -1,0 +1,112 @@
+name: CI
+
+on:
+  push:
+    branches: [main, solarproof-foundation, "solarproof-*"]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  anchor-program:
+    name: Anchor build + tests (localnet)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache cargo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            programs/solarproof/target
+          key: ${{ runner.os }}-cargo-${{ hashFiles('programs/solarproof/Cargo.lock', 'programs/solarproof/**/Cargo.toml') }}
+          restore-keys: ${{ runner.os }}-cargo-
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install Solana + Anchor CLI
+        run: |
+          sh -c "$(curl -sSfL https://release.anza.xyz/v2.1.0/install)"
+          echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
+          cargo install --git https://github.com/coral-xyz/anchor --tag v0.31.1 anchor-cli --locked
+        timeout-minutes: 20
+
+      - name: Run anchor test on fresh local validator
+        working-directory: programs/solarproof
+        run: |
+          npm ci || npm install
+          bash scripts/test-anchor.sh
+
+  packages:
+    name: TS packages build + tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci || npm install
+      - run: npm run build
+      - run: npm run test
+
+  web:
+    name: Web app build + typecheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci || npm install
+      - run: npm run build
+      - run: npm run build -w @solarproof/web
+      - run: npm run typecheck -w @solarproof/web
+
+  mobile:
+    name: Android APK (assembleDebug)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Android SDK
+        uses: android-actions/setup-android@v3
+      - run: npm ci || npm install
+      - name: Typecheck
+        working-directory: apps/mobile
+        run: npx tsc -p tsconfig.json --noEmit
+      - name: Prebuild Android
+        working-directory: apps/mobile
+        run: npx expo prebuild --platform android --clean
+      - name: Assemble debug APK
+        working-directory: apps/mobile/android
+        run: ./gradlew assembleDebug
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: solarproof-debug-apk
+          path: apps/mobile/android/app/build/outputs/apk/debug/*.apk

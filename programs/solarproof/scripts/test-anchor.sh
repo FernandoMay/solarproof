@@ -2,7 +2,7 @@
 # Full anchor test on a fresh local validator (solana-test-validator 4.x).
 set -euo pipefail
 
-export PATH="$HOME/.cargo/bin:$HOME/tools/bin:$HOME/tools/solana/bin:$PATH"
+export PATH="$HOME/tools/bin:$HOME/tools/solana/bin:$HOME/.cargo/bin:$PATH"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 LEDGER="${LEDGER:-${TMPDIR:-/tmp}/solarproof-ledger}"
 URL="http://127.0.0.1:8899"

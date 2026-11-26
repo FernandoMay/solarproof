@@ -1,0 +1,25 @@
+SolarProof test results — 2026-11-26T18:29:54Z
+anchor-cli anchor-cli 0.31.1; solana-cli solana-cli 4.4.1 (src:5bb30402; feat:9fd5a0b5, client:Agave); node v26.13.1; cargo cargo 1.99.1 (5f94df478 2026-08-27)
+
+=== Rust/Anchor program: programs/solarproof (anchor test on fresh localnet) ===
+     Running unittests src/lib.rs (/Users/fmf/Downloads/solarproof/programs/solarproof/target/debug/build/solarproof/a285a4f78b91573a/out/solarproof-a285a4f78b91573a)
+Deploying cluster: http://127.0.0.1:8899
+Deploying program "solarproof"...
+Deploy success
+Found a 'test' script in the Anchor.toml. Running it as a test suite!
+Running test suite: "/Users/fmf/Downloads/solarproof/programs/solarproof/Anchor.toml"
+  23 passing (8s)
+
+=== TS packages (vitest) ===
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+ Test Files  1 passed (1)
+      Tests  13 passed (13)
+ Test Files  1 passed (1)
+      Tests  11 passed (11)
+
+=== Web app (vite build) ===
+✓ built in 129ms
+
+=== Mobile app (tsc typecheck) ===
+tsc: OK
