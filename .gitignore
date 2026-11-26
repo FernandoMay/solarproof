@@ -1,0 +1,12 @@
+node_modules/
+.expo/
+dist/
+build/
+target/
+.anchor/
+.env
+.env.*
+!.env.example
+*.keypair.json
+.DS_Store
+coverage/
