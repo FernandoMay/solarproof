@@ -1,0 +1,42 @@
+{
+  "protocolConfig": {
+    "publicKey": "HgGeC97k68kSqtAeaJxrYazGt2h5dePZS3ochLaoMZQc",
+    "admin": "HHK352gcEYtYD23siG1D6jQfmk8oRuSw93nPW2F5MUGZ",
+    "paused": false,
+    "version": 1,
+    "projectCount": "1",
+    "bump": 254
+  },
+  "project": {
+    "publicKey": "CRtnLT9s3JdRdek39RUkuHCcxwgT2HmrpxsjfwNDuDCD",
+    "projectId": "0",
+    "creator": "HHK352gcEYtYD23siG1D6jQfmk8oRuSw93nPW2F5MUGZ",
+    "name": "SolarProof Devnet Demo",
+    "descriptionUri": "",
+    "locationLabel": "Lima, Peru",
+    "capacityKw": "250",
+    "energyKwhDeclared": null,
+    "status": "active",
+    "createdAt": "1795717067",
+    "updatedAt": "1795717069",
+    "evidenceCount": 1,
+    "bump": 255
+  },
+  "evidence": {
+    "publicKey": "wEHToLBzCu4cWCh1YhfecPQP7Jph7XUFCcT6Jp3cTzB",
+    "project": "CRtnLT9s3JdRdek39RUkuHCcxwgT2HmrpxsjfwNDuDCD",
+    "evidenceId": "0",
+    "submitter": "HHK352gcEYtYD23siG1D6jQfmk8oRuSw93nPW2F5MUGZ",
+    "sha256Hex": "eefffde37333cad8dcda5671ca067ef54483da858ea380d5155c15ea37e3f7be",
+    "uri": "https://github.com/FernandoMay/solarproof/raw/solarproof-foundation/evidence/devnet/samples/solarproof-generation-report.md",
+    "evidenceType": "generation_report",
+    "issuerLabel": "SolarProof demo",
+    "issuedAt": null,
+    "committedAt": "1795717069",
+    "version": 1,
+    "supersedes": null,
+    "status": "committed",
+    "bump": 254
+  },
+  "capturedAt": "2026-11-26T18:17:51.378Z"
+}

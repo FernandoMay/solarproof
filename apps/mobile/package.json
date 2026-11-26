@@ -1,0 +1,40 @@
+{
+  "name": "@solarproof/mobile",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "main": "./index.js",
+  "scripts": {
+    "start": "expo start",
+    "android": "expo run:android",
+    "prebuild": "expo prebuild --platform android",
+    "build:apk": "cd android && ./gradlew assembleDebug",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@react-native-async-storage/async-storage": "3.1.1",
+    "@solana/kit": "^8.6.0",
+    "@solarproof/evidence": "*",
+    "@solarproof/protocol": "*",
+    "@solarproof/solana": "*",
+    "@wallet-ui/react-native-kit": "4.4.1",
+    "expo": "58.0.26",
+    "expo-crypto": "58.0.8",
+    "expo-dev-client": "58.0.0",
+    "expo-document-picker": "58.0.0",
+    "expo-file-system": "58.0.14",
+    "expo-status-bar": "58.0.5",
+    "react": "19.3.1",
+    "react-native": "0.88.1",
+    "react-native-get-random-values": "2.1.0",
+    "react-native-nitro-modules": "^0.35.0",
+    "react-native-quick-crypto": "1.1.10",
+    "react-native-safe-area-context": "^5.5.2"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.25.0",
+    "@types/react": "~19.2.0",
+    "typescript": "^5.7.2"
+  },
+  "private_note": "Android-first Solana Mobile. Never bundle wallet seed phrases or deployer keys."
+}

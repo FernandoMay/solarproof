@@ -27,14 +27,22 @@ export function hexToBytes(hex: string): Uint8Array {
   return out;
 }
 
+let sha256Provider: ((bytes: Uint8Array) => Promise<Uint8Array>) | null = null;
+
+/** Inject a platform SHA-256 (e.g. expo-crypto) when Web Crypto subtle is unavailable. */
+export function setSha256Provider(fn: ((bytes: Uint8Array) => Promise<Uint8Array>) | null): void {
+  sha256Provider = fn;
+}
+
 /** Compute SHA-256 of exact bytes. Uses Web Crypto (browser / Node 18+ / RN w/ quick-crypto). */
 export async function sha256Hex(bytes: Uint8Array): Promise<string> {
   return bytesToHex(await sha256Bytes(bytes));
 }
 
 export async function sha256Bytes(bytes: Uint8Array): Promise<Uint8Array> {
+  if (sha256Provider) return sha256Provider(bytes);
   const subtle = getSubtle();
-  const digest = await subtle.digest("SHA-256", bytes);
+  const digest = await subtle.digest("SHA-256", bytes as BufferSource);
   return new Uint8Array(digest);
 }
 
