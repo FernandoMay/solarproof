@@ -61,6 +61,18 @@ export async function buildCreateProjectInstruction(args: {
   return encodeCreateProject({ ...args, programId: PROGRAM_ID });
 }
 
+export async function buildDepositRevenueInstruction(args: { depositor: any; programId: any; projectId: bigint | number; amount: bigint | number; energyDelta?: bigint | number }) {
+  const { encodeDepositRevenue } = await import("@solarproof/solana");
+  return encodeDepositRevenue({ depositor: args.depositor, programId: args.programId, projectId: args.projectId, amount: args.amount, energyDelta: args.energyDelta ?? 0n });
+}
+export async function buildWithdrawSalesInstruction(args: { caller: any; programId: any; projectId: bigint | number; amount: bigint | number }) {
+  const { encodeWithdrawSales } = await import("@solarproof/solana");
+  return encodeWithdrawSales({ caller: args.caller, programId: args.programId, projectId: args.projectId, amount: args.amount });
+}
+export async function buildUpdateEnergyInstruction(args: { caller: any; programId: any; projectId: bigint | number; energyDelta: bigint | number }) {
+  const { encodeUpdateEnergy } = await import("@solarproof/solana");
+  return encodeUpdateEnergy({ caller: args.caller, programId: args.programId, projectId: args.projectId, energyDelta: args.energyDelta });
+}
 export async function confirmSignature(signature: string, attempts = 30): Promise<"confirmed" | "finalized" | "failed" | "unknown"> {
   const rpc = getRpc();
   for (let i = 0; i < attempts; i++) {

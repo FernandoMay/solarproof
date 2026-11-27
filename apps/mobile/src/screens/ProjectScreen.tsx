@@ -6,8 +6,8 @@ import type { ProjectAccount, EvidenceAccount } from "@solarproof/solana";
 
 type State = { kind: "loading" } | { kind: "ok"; p: ProjectAccount & { publicKey: string }; evidence: Array<EvidenceAccount & { publicKey: string }> } | { kind: "error"; error: string } | { kind: "not_found" };
 
-export function ProjectScreen({ projectKey, onBack, onOpenEvidence, onSubmit, onBuy }:
-  { projectKey: string; onBack: () => void; onOpenEvidence: (project: string, evidenceId: bigint) => void; onSubmit: (project: string, projectId: bigint) => void; onBuy: (project: string, projectId: bigint) => void }) {
+export function ProjectScreen({ projectKey, onBack, onOpenEvidence, onSubmit, onBuy, onCreator }:
+  { projectKey: string; onBack: () => void; onOpenEvidence: (project: string, evidenceId: bigint) => void; onSubmit: (project: string, projectId: bigint) => void; onBuy: (project: string, projectId: bigint) => void; onCreator: (project: string, projectId: bigint) => void }) {
   const [state, setState] = useState<State>({ kind: "loading" });
 
   useEffect(() => {
@@ -60,6 +60,7 @@ export function ProjectScreen({ projectKey, onBack, onOpenEvidence, onSubmit, on
 
           <Btn label="＋ Comprometer evidencia (wallet)" primary onPress={() => onSubmit(state.p.publicKey, state.p.projectId)} />
           <Btn label="🛒 Comprar participación" ghost onPress={() => onBuy(state.p.publicKey, state.p.projectId)} />
+          <Btn label="⚙️ Creator Dashboard" ghost onPress={() => onCreator(state.p.publicKey, state.p.projectId)} />
 
           <SectionHeader title="Evidencia" subtitle={`${state.evidence.length} registro(s) on-chain`} />
 

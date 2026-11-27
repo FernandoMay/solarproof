@@ -28,6 +28,7 @@ import { ActivityScreen } from "./screens/ActivityScreen";
 import { AboutScreen } from "./screens/AboutScreen";
 import { ReceiptScreen } from "./screens/ReceiptScreen";
 import { PurchaseScreen } from "./screens/PurchaseScreen";
+import { CreatorDashboardScreen } from "./screens/CreatorDashboardScreen";
 import { PortfolioScreen } from "./screens/PortfolioScreen";
 import { C } from "./components/ui";
 
@@ -72,6 +73,7 @@ type Route =
   | { name: "receipt"; signature: string; title: string }
   | { name: "about" }
   | { name: "purchase"; project: string; projectId: bigint }
+  | { name: "creator"; project: string; projectId: bigint }
   | { name: "portfolio" };
 
 function Shell() {
@@ -106,7 +108,8 @@ function Shell() {
           <ProjectScreen projectKey={route.key} onBack={() => setRoute({ name: "tabs" })}
             onOpenEvidence={(project, evidenceId) => setRoute({ name: "evidence", project, evidenceId })}
             onSubmit={(project, projectId) => setRoute({ name: "submit", project, projectId })}
-            onBuy={(project, projectId) => setRoute({ name: "purchase", project, projectId })} />
+            onBuy={(project, projectId) => setRoute({ name: "purchase", project, projectId })}
+            onCreator={(project, projectId) => setRoute({ name: "creator", project, projectId })} />
         ) : route.name === "evidence" ? (
           <EvidenceScreen project={route.project} evidenceId={route.evidenceId} onBack={() => setRoute({ name: "tabs" })} />
         ) : route.name === "submit" ? (
@@ -115,6 +118,8 @@ function Shell() {
           <ReceiptScreen signature={route.signature} title={route.title} onBack={() => setRoute({ name: "tabs" })} />
         ) : route.name === "purchase" ? (
           <PurchaseScreen project={route.project} projectId={route.projectId} onBack={() => setRoute({ name: "tabs" })} onDone={pushReceipt} />
+        ) : route.name === "creator" ? (
+          <CreatorDashboardScreen project={route.project} projectId={route.projectId} onBack={() => setRoute({ name: "tabs" })} onDone={pushReceipt} />
         ) : route.name === "portfolio" ? (
           <PortfolioScreen onBack={() => setRoute({ name: "tabs" })} />
         ) : route.name === "about" ? (
