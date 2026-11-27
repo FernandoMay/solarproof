@@ -106,11 +106,44 @@ Solana account reads are generally performed via RPC rather than custom read-onl
 - Emergency control.
 - Document what operations remain available while paused.
 
-## 4. Explicitly deferred financial instructions
+## 4. Financial instructions (ported from NikoSun Stellar, adapted for Solana)
 
-The source Stellar contract supports `purchase_tokens`, `deposit_revenue`, `claim_revenue`, and `withdraw_sales`. Do not port these mechanically into the hackathon MVP.
+The source Stellar contract supports `purchase_tokens`, `deposit_revenue`, `claim_revenue`, and `withdraw_sales`. These have been ported to Solana with the following adaptations:
 
-If financial functionality is later approved, design a separate protocol version with:
+- Native SOL (lamports) instead of XLM/Soroban token.
+- Per-project vault PDA (seeds: `[b"vault", project_pubkey]`) for fund isolation.
+- Per-holder `Participation` account (seeds: `[b"participation", project, holder]`) for reward tracking.
+- Reward-per-token accounting with 1e18 precision, ported from Stellar.
+- Late-buyer protection: a buyer who purchases after a revenue deposit cannot claim a share of that earlier deposit.
+
+### Instructions
+
+#### `purchase(amount: u64)`
+- Buyer signs. Project must be Active. Amount >= min_purchase. minted + amount <= total_supply.
+- Transfers SOL: buyer -> vault. Creates/updates Participation. Settles rewards at old balance. Updates project.minted, sales_balance, total_revenue.
+
+#### `deposit_revenue(amount: u64, energy_delta: u64)`
+- Creator signs. Project active. amount > 0. minted > 0.
+- Transfers SOL: creator -> vault. reward_increase = amount * PRECISION / minted. reward_per_token += reward_increase. total_revenue += amount. energy_kwh_declared += energy_delta.
+
+#### `claim_revenue() -> u64`
+- Holder signs. Participation must exist and match holder.
+- accrued = balance * (reward_per_token - checkpoint) / PRECISION + pending_claim.
+- If earned == 0, returns 0. Otherwise transfers SOL: vault -> holder. Updates checkpoint, clears pending_claim, increments total_claimed.
+
+#### `withdraw_sales(amount: u64)`
+- Creator signs. amount > 0. sales_balance >= amount.
+- sales_balance -= amount. Transfers SOL: vault -> creator.
+
+#### `update_energy(energy_delta: u64)`
+- Creator signs. Project active.
+- energy_kwh_declared += energy_delta (saturating).
+
+### Vault isolation
+Each project has its own vault PDA. Funds from different projects are never mixed. This prevents cross-project insolvency.
+
+### Future design considerations (not yet implemented)
+If financial functionality is later expanded, design a separate protocol version with:
 - SPL Token / Token-2022 compatibility decision.
 - Mint authority and supply policy.
 - Vault PDA and token-account ownership constraints.

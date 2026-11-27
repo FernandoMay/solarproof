@@ -557,7 +557,7 @@ describe("financial", () => {
   it("buyer can purchase participation", async () => {
     await program.methods
       .purchase(new anchor.BN(10))
-      .accountsPartial({ buyer: buyer.publicKey, config: configPda, project: projectPda, participation: participationPda, vault: PublicKey.findProgramAddressSync([Buffer.from("vault")], program.programId)[0], systemProgram: SystemProgram.programId })
+      .accountsPartial({ buyer: buyer.publicKey, config: configPda, project: projectPda, participation: participationPda, vault: PublicKey.findProgramAddressSync([Buffer.from("vault"), projectPda.toBuffer()], program.programId)[0], systemProgram: SystemProgram.programId })
       .signers([buyer])
       .rpc();
 
@@ -575,7 +575,7 @@ describe("financial", () => {
     await airdrop(admin.publicKey, 2_000_000_000);
     await program.methods
       .depositRevenue(new anchor.BN(500_000_000), new anchor.BN(1000))
-      .accountsPartial({ depositor: admin.publicKey, config: configPda, project: projectPda, vault: PublicKey.findProgramAddressSync([Buffer.from("vault")], program.programId)[0], systemProgram: SystemProgram.programId })
+      .accountsPartial({ depositor: admin.publicKey, config: configPda, project: projectPda, vault: PublicKey.findProgramAddressSync([Buffer.from("vault"), projectPda.toBuffer()], program.programId)[0], systemProgram: SystemProgram.programId })
       .rpc();
 
     const p = await program.account.project.fetch(projectPda);
@@ -588,7 +588,7 @@ describe("financial", () => {
     const before = await provider.connection.getBalance(buyer.publicKey);
     const claimed = await program.methods
       .claimRevenue()
-      .accountsPartial({ holder: buyer.publicKey, config: configPda, project: projectPda, participation: participationPda, vault: PublicKey.findProgramAddressSync([Buffer.from("vault")], program.programId)[0], systemProgram: SystemProgram.programId })
+      .accountsPartial({ holder: buyer.publicKey, config: configPda, project: projectPda, participation: participationPda, vault: PublicKey.findProgramAddressSync([Buffer.from("vault"), projectPda.toBuffer()], program.programId)[0], systemProgram: SystemProgram.programId })
       .signers([buyer])
       .rpc();
     // claim returns u64; verify via balance change
@@ -600,7 +600,7 @@ describe("financial", () => {
     const before = await provider.connection.getBalance(admin.publicKey);
     await program.methods
       .withdrawSales(new anchor.BN(500_000_000))
-      .accountsPartial({ caller: admin.publicKey, config: configPda, project: projectPda, vault: PublicKey.findProgramAddressSync([Buffer.from("vault")], program.programId)[0], systemProgram: SystemProgram.programId })
+      .accountsPartial({ caller: admin.publicKey, config: configPda, project: projectPda, vault: PublicKey.findProgramAddressSync([Buffer.from("vault"), projectPda.toBuffer()], program.programId)[0], systemProgram: SystemProgram.programId })
       .rpc();
     const p = await program.account.project.fetch(projectPda);
     assert.equal(p.salesBalance.toNumber(), 500_000_000);
@@ -620,14 +620,14 @@ describe("financial", () => {
     const earlyBuyer = Keypair.generate();
     await airdrop(earlyBuyer.publicKey, 5_000_000_000);
     const earlyPart = PublicKey.findProgramAddressSync([Buffer.from("participation"), ppda.toBuffer(), earlyBuyer.publicKey.toBuffer()], program.programId)[0];
-    await program.methods.purchase(new anchor.BN(10)).accountsPartial({ buyer: earlyBuyer.publicKey, config: configPda, project: ppda, participation: earlyPart, vault: PublicKey.findProgramAddressSync([Buffer.from("vault")], program.programId)[0], systemProgram: SystemProgram.programId }).signers([earlyBuyer]).rpc();
+    await program.methods.purchase(new anchor.BN(10)).accountsPartial({ buyer: earlyBuyer.publicKey, config: configPda, project: ppda, participation: earlyPart, vault: PublicKey.findProgramAddressSync([Buffer.from("vault"), ppda.toBuffer()], program.programId)[0], systemProgram: SystemProgram.programId }).signers([earlyBuyer]).rpc();
 
-    await program.methods.depositRevenue(new anchor.BN(1_000_000_000), new anchor.BN(0)).accountsPartial({ depositor: admin.publicKey, config: configPda, project: ppda, vault: PublicKey.findProgramAddressSync([Buffer.from("vault")], program.programId)[0], systemProgram: SystemProgram.programId }).rpc();
+    await program.methods.depositRevenue(new anchor.BN(1_000_000_000), new anchor.BN(0)).accountsPartial({ depositor: admin.publicKey, config: configPda, project: ppda, vault: PublicKey.findProgramAddressSync([Buffer.from("vault"), ppda.toBuffer()], program.programId)[0], systemProgram: SystemProgram.programId }).rpc();
 
     const lateBuyer = Keypair.generate();
     await airdrop(lateBuyer.publicKey, 5_000_000_000);
     const latePart = PublicKey.findProgramAddressSync([Buffer.from("participation"), ppda.toBuffer(), lateBuyer.publicKey.toBuffer()], program.programId)[0];
-    await program.methods.purchase(new anchor.BN(10)).accountsPartial({ buyer: lateBuyer.publicKey, config: configPda, project: ppda, participation: latePart, vault: PublicKey.findProgramAddressSync([Buffer.from("vault")], program.programId)[0], systemProgram: SystemProgram.programId }).signers([lateBuyer]).rpc();
+    await program.methods.purchase(new anchor.BN(10)).accountsPartial({ buyer: lateBuyer.publicKey, config: configPda, project: ppda, participation: latePart, vault: PublicKey.findProgramAddressSync([Buffer.from("vault"), ppda.toBuffer()], program.programId)[0], systemProgram: SystemProgram.programId }).signers([lateBuyer]).rpc();
 
     const lateClaimable = 0;
     // Verify via participation account

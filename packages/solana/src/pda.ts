@@ -41,9 +41,9 @@ export async function findParticipationPda(programId: Address, project: Address,
   });
 }
 
-export async function findVaultPda(programId: Address): Promise<ProgramDerivedAddress> {
+export async function findVaultPda(programId: Address, project: Address): Promise<ProgramDerivedAddress> {
   return getProgramDerivedAddress({
     programAddress: programId,
-    seeds: [utf8.encode(SEEDS.vault)],
+    seeds: [utf8.encode(SEEDS.vault), addressEncoder.encode(project)],
   });
 }

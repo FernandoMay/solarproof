@@ -225,7 +225,7 @@ export async function encodePurchase(args: { buyer: Address; programId: Address;
   const [config] = await findConfigPda(programId);
   const [project] = await findProjectPda(programId, projectId);
   const [participation] = await findParticipationPda(programId, project, buyer);
-  const [vault] = await findVaultPda(programId);
+  const [vault] = await findVaultPda(programId, project);
   const data = new BorshWriter().bytes(disc("purchase")).u64(amount).finish();
   return {
     programAddress: programId,
@@ -239,7 +239,7 @@ export async function encodeDepositRevenue(args: { depositor: Address; programId
   const { depositor, programId, projectId, amount, energyDelta = 0 } = args;
   const [config] = await findConfigPda(programId);
   const [project] = await findProjectPda(programId, projectId);
-  const [vault] = await findVaultPda(programId);
+  const [vault] = await findVaultPda(programId, project);
   const data = new BorshWriter().bytes(disc("deposit_revenue")).u64(amount).u64(energyDelta).finish();
   return {
     programAddress: programId,
@@ -254,7 +254,7 @@ export async function encodeClaimRevenue(args: { holder: Address; programId: Add
   const [config] = await findConfigPda(programId);
   const [project] = await findProjectPda(programId, projectId);
   const [participation] = await findParticipationPda(programId, project, holder);
-  const [vault] = await findVaultPda(programId);
+  const [vault] = await findVaultPda(programId, project);
   const data = new BorshWriter().bytes(disc("claim_revenue")).finish();
   return {
     programAddress: programId,
@@ -268,7 +268,7 @@ export async function encodeWithdrawSales(args: { caller: Address; programId: Ad
   const { caller, programId, projectId, amount } = args;
   const [config] = await findConfigPda(programId);
   const [project] = await findProjectPda(programId, projectId);
-  const [vault] = await findVaultPda(programId);
+  const [vault] = await findVaultPda(programId, project);
   const data = new BorshWriter().bytes(disc("withdraw_sales")).u64(amount).finish();
   return {
     programAddress: programId,

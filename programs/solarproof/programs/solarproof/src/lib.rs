@@ -337,7 +337,8 @@ pub mod solarproof {
 
         // Transfer SOL: vault -> holder
         let vault_bump = ctx.bumps.vault;
-        let vault_seeds: &[&[u8]] = &[VAULT_SEED, &[vault_bump]];
+        let project_key = project.key();
+        let vault_seeds: &[&[u8]] = &[VAULT_SEED, project_key.as_ref(), &[vault_bump]];
         let signer_seeds = &[vault_seeds];
         system_program::transfer(
             CpiContext::new_with_signer(ctx.accounts.system_program.to_account_info(), system_program::Transfer { from: ctx.accounts.vault.to_account_info(), to: ctx.accounts.holder.to_account_info() }, signer_seeds),
@@ -352,6 +353,7 @@ pub mod solarproof {
     pub fn withdraw_sales(ctx: Context<WithdrawSales>, amount: u64) -> Result<()> {
         let config = &ctx.accounts.config;
         require!(!config.paused, SolarProofError::Paused);
+        let project_key = ctx.accounts.project.key();
         let project = &mut ctx.accounts.project;
         require!(ctx.accounts.caller.key() == project.creator, SolarProofError::Unauthorized);
         require!(amount > 0, SolarProofError::InvalidAmount);
@@ -360,7 +362,7 @@ pub mod solarproof {
         project.sales_balance = project.sales_balance.checked_sub(amount).ok_or(SolarProofError::Overflow)?;
 
         let vault_bump = ctx.bumps.vault;
-        let vault_seeds: &[&[u8]] = &[VAULT_SEED, &[vault_bump]];
+        let vault_seeds: &[&[u8]] = &[VAULT_SEED, project_key.as_ref(), &[vault_bump]];
         let signer_seeds = &[vault_seeds];
         system_program::transfer(
             CpiContext::new_with_signer(ctx.accounts.system_program.to_account_info(), system_program::Transfer { from: ctx.accounts.vault.to_account_info(), to: ctx.accounts.caller.to_account_info() }, signer_seeds),
@@ -567,8 +569,8 @@ pub struct Purchase<'info> {
         bump
     )]
     pub participation: Account<'info, Participation>,
-    /// CHECK: vault PDA holds SOL; verified by seeds
-    #[account(mut, seeds = [VAULT_SEED], bump)]
+    /// CHECK: vault PDA holds SOL for THIS project; verified by seeds
+    #[account(mut, seeds = [VAULT_SEED, project.key().as_ref()], bump)]
     pub vault: SystemAccount<'info>,
     pub system_program: Program<'info, System>,
 }
@@ -581,8 +583,8 @@ pub struct DepositRevenue<'info> {
     pub config: Account<'info, ProtocolConfig>,
     #[account(mut, seeds = [PROJECT_SEED, project.project_id.to_le_bytes().as_ref()], bump = project.bump)]
     pub project: Account<'info, Project>,
-    /// CHECK: vault PDA
-    #[account(mut, seeds = [VAULT_SEED], bump)]
+    /// CHECK: vault PDA for this project
+    #[account(mut, seeds = [VAULT_SEED, project.key().as_ref()], bump)]
     pub vault: SystemAccount<'info>,
     pub system_program: Program<'info, System>,
 }
@@ -597,8 +599,8 @@ pub struct ClaimRevenue<'info> {
     pub project: Account<'info, Project>,
     #[account(mut, seeds = [PARTICIPATION_SEED, project.key().as_ref(), holder.key().as_ref()], bump = participation.bump)]
     pub participation: Account<'info, Participation>,
-    /// CHECK: vault PDA
-    #[account(mut, seeds = [VAULT_SEED], bump)]
+    /// CHECK: vault PDA for this project
+    #[account(mut, seeds = [VAULT_SEED, project.key().as_ref()], bump)]
     pub vault: SystemAccount<'info>,
     pub system_program: Program<'info, System>,
 }
@@ -611,8 +613,8 @@ pub struct WithdrawSales<'info> {
     pub config: Account<'info, ProtocolConfig>,
     #[account(mut, seeds = [PROJECT_SEED, project.project_id.to_le_bytes().as_ref()], bump = project.bump)]
     pub project: Account<'info, Project>,
-    /// CHECK: vault PDA
-    #[account(mut, seeds = [VAULT_SEED], bump)]
+    /// CHECK: vault PDA for this project
+    #[account(mut, seeds = [VAULT_SEED, project.key().as_ref()], bump)]
     pub vault: SystemAccount<'info>,
     pub system_program: Program<'info, System>,
 }

@@ -10,7 +10,7 @@ SolarProof is a new Solana implementation informed by the existing [NikoSun Stel
 
 | Item | Status | Evidence |
 |---|---|---|
-| Anchor program `solarproof` (ProtocolConfig / Project / Evidence) | ✅ built + tested | `programs/solarproof/` · 23 tests passing |
+| Anchor program `solarproof` (ProtocolConfig / Project / Evidence / Participation) | ✅ built + tested | `programs/solarproof/` · 28 tests passing (23 evidence + 5 financial) |
 | Solana Devnet deployment | ✅ deployed | program `BbuLUjYJTKv6QVxxaG4cCQhbiZR1DqBgYGk4RCtH22Tu` |
 | Real Devnet transactions (initialize / create_project / commit_evidence) | ✅ | `evidence/devnet/transactions.md` |
 | SHA-256 evidence commitment | ✅ verified | on-chain digest == `sha256sum` of the artifact; `verifyEvidence` returns `MATCH` |
@@ -60,11 +60,11 @@ On-chain program state is authoritative for registered projects/evidence commitm
 
 ### Protocol (Anchor, Solana Devnet)
 
-Accounts: `ProtocolConfig`, `Project`, `Evidence`.
-Instructions: `initialize`, `create_project`, `update_project`, `commit_evidence`, `revoke_evidence`, `set_paused`.
+Accounts: `ProtocolConfig`, `Project`, `Evidence`, `Participation`.
+Instructions: `initialize`, `create_project`, `update_project`, `update_energy`, `commit_evidence`, `revoke_evidence`, `set_paused`, `purchase`, `deposit_revenue`, `claim_revenue`, `withdraw_sales`.
 Events: `ProtocolInitialized`, `ProjectCreated`, `ProjectUpdated`, `EvidenceCommitted`, `EvidenceRevoked`, `PausedSet`.
 
-Financial instructions from NikoSun Stellar (`purchase_tokens`, `deposit_revenue`, `claim_revenue`, `withdraw_sales`) are **intentionally not ported**. See `docs/PROTOCOL.md §4` and ADR 0001. A clearly-labelled demo distribution calculation exists in `@solarproof/protocol` (`calculateDemoDistribution`) — it is **not** on-chain and not a promise of returns.
+Financial instructions from NikoSun Stellar (`purchase_tokens`, `deposit_revenue`, `claim_revenue`, `withdraw_sales`) are **ported** to Solana with native SOL and per-project vault PDAs. See `docs/PROTOCOL.md §4` and ADR 0001. A clearly-labelled demo distribution calculation exists in `@solarproof/protocol` (`calculateDemoDistribution`) — it is **not** on-chain and not a promise of returns.
 
 ### Solana Mobile
 
