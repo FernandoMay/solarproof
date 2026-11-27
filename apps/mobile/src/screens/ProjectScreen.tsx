@@ -6,8 +6,8 @@ import type { ProjectAccount, EvidenceAccount } from "@solarproof/solana";
 
 type State = { kind: "loading" } | { kind: "ok"; p: ProjectAccount & { publicKey: string }; evidence: Array<EvidenceAccount & { publicKey: string }> } | { kind: "error"; error: string } | { kind: "not_found" };
 
-export function ProjectScreen({ projectKey, onBack, onOpenEvidence, onSubmit }:
-  { projectKey: string; onBack: () => void; onOpenEvidence: (project: string, evidenceId: bigint) => void; onSubmit: (project: string, projectId: bigint) => void }) {
+export function ProjectScreen({ projectKey, onBack, onOpenEvidence, onSubmit, onBuy }:
+  { projectKey: string; onBack: () => void; onOpenEvidence: (project: string, evidenceId: bigint) => void; onSubmit: (project: string, projectId: bigint) => void; onBuy: (project: string, projectId: bigint) => void }) {
   const [state, setState] = useState<State>({ kind: "loading" });
 
   useEffect(() => {
@@ -44,6 +44,13 @@ export function ProjectScreen({ projectKey, onBack, onOpenEvidence, onSubmit }:
             <KV k="Capacidad (declarada)" v={state.p.capacityKw !== null ? `${state.p.capacityKw.toString()} kW` : "No proporcionada"} />
             <KV k="Energía (declarada)" v={state.p.energyKwhDeclared !== null ? `${state.p.energyKwhDeclared.toString()} kWh` : "No proporcionada"} />
             <KV k="Evidencia" v={String(state.p.evidenceCount)} />
+            <View style={s.divider} />
+            <Text style={s.finHeader}>Participación</Text>
+            <KV k="Precio" v={`${(Number(state.p.priceLamports) / 1e9).toFixed(4)} SOL`} />
+            <KV k="Supply total" v={state.p.totalSupply.toString()} />
+            <KV k="Minted" v={state.p.minted.toString()} />
+            <KV k="Mín. compra" v={state.p.minPurchase.toString()} />
+            <KV k="Ventas acum." v={`${(Number(state.p.salesBalance) / 1e9).toFixed(4)} SOL`} />
             <View style={{ marginTop: 8 }}>
               <Badge label="Creator-declared" kind="warn" />
             </View>
@@ -52,6 +59,7 @@ export function ProjectScreen({ projectKey, onBack, onOpenEvidence, onSubmit }:
           <Notice>Capacidad y energía son declaradas por el creador. SolarProof no verifica independientemente la instalación física ni la producción.</Notice>
 
           <Btn label="＋ Comprometer evidencia (wallet)" primary onPress={() => onSubmit(state.p.publicKey, state.p.projectId)} />
+          <Btn label="🛒 Comprar participación" ghost onPress={() => onBuy(state.p.publicKey, state.p.projectId)} />
 
           <SectionHeader title="Evidencia" subtitle={`${state.evidence.length} registro(s) on-chain`} />
 
@@ -91,4 +99,5 @@ const s = StyleSheet.create({
   mono: { color: C.muted, fontSize: 11, fontFamily: "JetBrainsMono_400Regular", marginTop: 4 },
   viewLink: { color: C.primary, fontSize: 12, fontWeight: "600", fontFamily: "HankenGrotesk_600SemiBold", marginTop: 6, textAlign: "right" },
   muted: { color: C.muted, fontSize: 13, fontFamily: "HankenGrotesk_400Regular", marginTop: 8 },
+  finHeader: { color: C.text, fontSize: 14, fontWeight: "700", fontFamily: "SpaceGrotesk_700Bold", marginTop: 8, marginBottom: 4 },
 });

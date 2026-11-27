@@ -10,7 +10,7 @@ import {
   type ProjectStatus,
 } from "@solarproof/protocol";
 import { BorshWriter } from "./borsh.js";
-import { findConfigPda, findProjectPda, findEvidencePda } from "./pda.js";
+import { findConfigPda, findProjectPda, findEvidencePda, findParticipationPda, findVaultPda } from "./pda.js";
 
 const SYSTEM = address(SYSTEM_PROGRAM_ID);
 
@@ -60,8 +60,11 @@ export async function encodeCreateProject(args: {
   descriptionUri?: string;
   locationLabel?: string;
   capacityKw?: bigint | number | null;
+  totalSupply?: bigint | number;
+  priceLamports?: bigint | number;
+  minPurchase?: bigint | number;
 }): Promise<Instruction> {
-  const { creator, programId, projectId, name, descriptionUri = "", locationLabel = "", capacityKw = null } = args;
+  const { creator, programId, projectId, name, descriptionUri = "", locationLabel = "", capacityKw = null, totalSupply = 1000n, priceLamports = 100000000n, minPurchase = 1n } = args;
   if (name.length === 0) throw new Error("name required");
   checkLen(name, MAX_NAME_LEN, "name");
   checkLen(descriptionUri, MAX_URI_LEN, "descriptionUri");
@@ -76,6 +79,9 @@ export async function encodeCreateProject(args: {
     .string(descriptionUri)
     .string(locationLabel)
     .optionU64(capacityKw)
+    .u64(totalSupply)
+    .u64(priceLamports)
+    .u64(minPurchase)
     .finish();
 
   return {
@@ -201,4 +207,72 @@ export async function encodeSetPaused(args: { admin: Address; programId: Address
   const [config] = await findConfigPda(programId);
   const data = new BorshWriter().bytes(disc("set_paused")).bool(paused).finish();
   return { programAddress: programId, accounts: [meta(admin, true, false), meta(config, false, true)], data };
+}
+
+
+/** update_energy(energy_delta: u64) */
+export async function encodeUpdateEnergy(args: { caller: Address; programId: Address; projectId: bigint | number; energyDelta: bigint | number }): Promise<Instruction> {
+  const { caller, programId, projectId, energyDelta } = args;
+  const [config] = await findConfigPda(programId);
+  const [project] = await findProjectPda(programId, projectId);
+  const data = new BorshWriter().bytes(disc("update_energy")).u64(energyDelta).finish();
+  return { programAddress: programId, accounts: [meta(caller, true, false), meta(config, false, false), meta(project, false, true)], data };
+}
+
+/** purchase(amount: u64) */
+export async function encodePurchase(args: { buyer: Address; programId: Address; projectId: bigint | number; amount: bigint | number }): Promise<Instruction> {
+  const { buyer, programId, projectId, amount } = args;
+  const [config] = await findConfigPda(programId);
+  const [project] = await findProjectPda(programId, projectId);
+  const [participation] = await findParticipationPda(programId, project, buyer);
+  const [vault] = await findVaultPda(programId);
+  const data = new BorshWriter().bytes(disc("purchase")).u64(amount).finish();
+  return {
+    programAddress: programId,
+    accounts: [meta(buyer, true, true), meta(config, false, false), meta(project, false, true), meta(participation, false, true), meta(vault, false, true), meta(SYSTEM, false, false)],
+    data,
+  };
+}
+
+/** deposit_revenue(amount: u64, energy_delta: u64) */
+export async function encodeDepositRevenue(args: { depositor: Address; programId: Address; projectId: bigint | number; amount: bigint | number; energyDelta?: bigint | number }): Promise<Instruction> {
+  const { depositor, programId, projectId, amount, energyDelta = 0 } = args;
+  const [config] = await findConfigPda(programId);
+  const [project] = await findProjectPda(programId, projectId);
+  const [vault] = await findVaultPda(programId);
+  const data = new BorshWriter().bytes(disc("deposit_revenue")).u64(amount).u64(energyDelta).finish();
+  return {
+    programAddress: programId,
+    accounts: [meta(depositor, true, true), meta(config, false, false), meta(project, false, true), meta(vault, false, true), meta(SYSTEM, false, false)],
+    data,
+  };
+}
+
+/** claim_revenue() -> u64 */
+export async function encodeClaimRevenue(args: { holder: Address; programId: Address; projectId: bigint | number }): Promise<Instruction> {
+  const { holder, programId, projectId } = args;
+  const [config] = await findConfigPda(programId);
+  const [project] = await findProjectPda(programId, projectId);
+  const [participation] = await findParticipationPda(programId, project, holder);
+  const [vault] = await findVaultPda(programId);
+  const data = new BorshWriter().bytes(disc("claim_revenue")).finish();
+  return {
+    programAddress: programId,
+    accounts: [meta(holder, true, true), meta(config, false, false), meta(project, false, false), meta(participation, false, true), meta(vault, false, true), meta(SYSTEM, false, false)],
+    data,
+  };
+}
+
+/** withdraw_sales(amount: u64) */
+export async function encodeWithdrawSales(args: { caller: Address; programId: Address; projectId: bigint | number; amount: bigint | number }): Promise<Instruction> {
+  const { caller, programId, projectId, amount } = args;
+  const [config] = await findConfigPda(programId);
+  const [project] = await findProjectPda(programId, projectId);
+  const [vault] = await findVaultPda(programId);
+  const data = new BorshWriter().bytes(disc("withdraw_sales")).u64(amount).finish();
+  return {
+    programAddress: programId,
+    accounts: [meta(caller, true, false), meta(config, false, false), meta(project, false, true), meta(vault, false, true), meta(SYSTEM, false, false)],
+    data,
+  };
 }

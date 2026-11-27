@@ -80,7 +80,7 @@ let cfg = decodeProtocolConfig((await fetchAccountData(rpc, configPda)).data);
 const projectId = cfg.projectCount;
 const [projectPda] = await findProjectPda(PROGRAM_ID, projectId);
 const createRec = await send(
-  [await encodeCreateProject({ creator: signer.address, programId: PROGRAM_ID, projectId, name: "SolarProof Devnet Demo", locationLabel: "Lima, Peru", capacityKw: 250n, descriptionUri: "" })],
+  [await encodeCreateProject({ creator: signer.address, programId: PROGRAM_ID, projectId, name: "SolarProof Devnet Demo", locationLabel: "Lima, Peru", capacityKw: 250n, descriptionUri: "", totalSupply: 1000n, priceLamports: 100000000n, minPurchase: 1n })],
   "create_project",
 );
 records.transactions.push({ name: "create_project", ...createRec, account: projectPda });

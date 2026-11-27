@@ -31,14 +31,30 @@ export interface SolarProject {
   name: string;
   descriptionUri?: string;
   locationLabel?: string;
-  /** undefined = not provided; never render unknown as 0 */
   capacityKw?: number;
-  /** undefined = not provided */
   energyKwhDeclared?: number;
   status: ProjectStatus;
-  createdAt: string; // ISO-8601 with timezone
+  createdAt: string;
   updatedAt: string;
   evidenceCount: number;
+  network: SolanaCluster;
+  // Financial fields (native SOL lamports)
+  totalSupply: string;
+  minted: string;
+  minPurchase: string;
+  priceLamports: string;
+  salesBalance: string;
+  totalRevenue: string;
+}
+
+export interface SolarParticipation {
+  publicKey: string;
+  project: string;
+  holder: string;
+  tokenBalance: string;
+  rewardCheckpoint: string;
+  pendingClaim: string;
+  totalClaimed: string;
   network: SolanaCluster;
 }
 

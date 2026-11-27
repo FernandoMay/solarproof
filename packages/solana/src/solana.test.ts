@@ -44,7 +44,7 @@ describe("instruction encoding", () => {
   it("create_project borsh layout", async () => {
     const ix = await encodeCreateProject({ creator: CREATOR, programId: PROGRAM, projectId: 0n, name: "Solar", capacityKw: 250n });
     // disc(8) + u64(8) + string name(4+5) + string(4+0) + string(4+0) + option(1+8)
-    expect((ix.data ?? []).length).toBe(8 + 8 + 4 + 5 + 4 + 4 + 9);
+    expect((ix.data ?? []).length).toBe(8 + 8 + 4 + 5 + 4 + 4 + 9 + 8 + 8 + 8);
     expect(ix.accounts).toHaveLength(4);
   });
 

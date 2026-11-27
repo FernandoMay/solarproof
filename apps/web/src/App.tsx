@@ -157,6 +157,12 @@ function ProjectView({ projectKey, onBack, onOpenEvidence }: { projectKey: strin
         <dt>Created</dt><dd>{formatTs(p.createdAt)}</dd>
         <dt>Updated</dt><dd>{formatTs(p.updatedAt)}</dd>
         <dt>Evidence count</dt><dd>{p.evidenceCount}</dd>
+        <dt>Precio</dt><dd>{(Number(p.priceLamports) / 1e9).toFixed(4)} SOL</dd>
+        <dt>Supply total</dt><dd>{p.totalSupply.toString()}</dd>
+        <dt>Minted</dt><dd>{p.minted.toString()}</dd>
+        <dt>Mín. compra</dt><dd>{p.minPurchase.toString()}</dd>
+        <dt>Ventas acum.</dt><dd>{(Number(p.salesBalance) / 1e9).toFixed(4)} SOL</dd>
+        <dt>Ingresos totales</dt><dd>{(Number(p.totalRevenue) / 1e9).toFixed(4)} SOL</dd>
         <dt>Confidence</dt><dd><span className="badge warn">Creator-declared</span></dd>
       </dl>
       {p.descriptionUri && <p className="small muted mono truncate">description: {p.descriptionUri}</p>}

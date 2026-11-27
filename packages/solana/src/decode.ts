@@ -26,6 +26,13 @@ export interface ProjectAccount {
   updatedAt: bigint;
   evidenceCount: number;
   bump: number;
+  totalSupply: bigint;
+  minted: bigint;
+  minPurchase: bigint;
+  priceLamports: bigint;
+  salesBalance: bigint;
+  totalRevenue: bigint;
+  rewardPerToken: bigint;
 }
 
 export interface EvidenceAccount {
@@ -55,6 +62,7 @@ class Reader {
   bool() { return this.u8() === 1; }
   u32() { const v = new DataView(this.buf.buffer, this.buf.byteOffset + this.off, 4).getUint32(0, true); this.off += 4; return v; }
   u64() { const v = new DataView(this.buf.buffer, this.buf.byteOffset + this.off, 8).getBigUint64(0, true); this.off += 8; return v; }
+  u128() { const lo = new DataView(this.buf.buffer, this.buf.byteOffset + this.off, 8).getBigUint64(0, true); const hi = new DataView(this.buf.buffer, this.buf.byteOffset + this.off + 8, 8).getBigUint64(0, true); this.off += 16; return (hi << 64n) | lo; }
   i64() { const v = new DataView(this.buf.buffer, this.buf.byteOffset + this.off, 8).getBigInt64(0, true); this.off += 8; return v; }
   pubkey(): Address { const b = this.buf.slice(this.off, this.off + 32); this.off += 32; return base58Encode(b) as Address; }
   bytes(n: number) { const b = this.buf.slice(this.off, this.off + n); this.off += n; return b; }
@@ -92,6 +100,13 @@ export function decodeProject(data: Uint8Array): ProjectAccount {
     updatedAt: r.i64(),
     evidenceCount: r.u32(),
     bump: r.u8(),
+    totalSupply: r.u64(),
+    minted: r.u64(),
+    minPurchase: r.u64(),
+    priceLamports: r.u64(),
+    salesBalance: r.u64(),
+    totalRevenue: r.u64(),
+    rewardPerToken: r.u128(),
   };
 }
 
@@ -137,4 +152,28 @@ export function base58Encode(bytes: Uint8Array): string {
   for (const byte of bytes) { if (byte === 0) out += "1"; else break; }
   for (let i = digits.length - 1; i >= 0; i--) out += B58_ALPHABET[digits[i]];
   return out;
+}
+
+export interface ParticipationAccount {
+  project: Address;
+  holder: Address;
+  tokenBalance: bigint;
+  rewardCheckpoint: bigint;
+  pendingClaim: bigint;
+  totalClaimed: bigint;
+  bump: number;
+}
+
+export function decodeParticipation(data: Uint8Array): ParticipationAccount {
+  checkDiscriminator(data, ACCOUNT_DISCRIMINATORS.Participation, "Participation");
+  const r = new Reader(data.subarray(8));
+  return {
+    project: r.pubkey(),
+    holder: r.pubkey(),
+    tokenBalance: r.u64(),
+    rewardCheckpoint: r.u128(),
+    pendingClaim: r.u64(),
+    totalClaimed: r.u64(),
+    bump: r.u8(),
+  };
 }

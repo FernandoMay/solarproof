@@ -4,12 +4,12 @@
     "admin": "HHK352gcEYtYD23siG1D6jQfmk8oRuSw93nPW2F5MUGZ",
     "paused": false,
     "version": 1,
-    "projectCount": "1",
+    "projectCount": "2",
     "bump": 254
   },
   "project": {
-    "publicKey": "CRtnLT9s3JdRdek39RUkuHCcxwgT2HmrpxsjfwNDuDCD",
-    "projectId": "0",
+    "publicKey": "8FF1tAhD3RGRiFN8uVTN6dYcUx1scH4czPZXosmZerTA",
+    "projectId": "1",
     "creator": "HHK352gcEYtYD23siG1D6jQfmk8oRuSw93nPW2F5MUGZ",
     "name": "SolarProof Devnet Demo",
     "descriptionUri": "",
@@ -17,14 +17,21 @@
     "capacityKw": "250",
     "energyKwhDeclared": null,
     "status": "active",
-    "createdAt": "1795717067",
-    "updatedAt": "1795717069",
+    "createdAt": "1795801171",
+    "updatedAt": "1795801172",
     "evidenceCount": 1,
-    "bump": 255
+    "bump": 255,
+    "totalSupply": "1000",
+    "minted": "0",
+    "minPurchase": "1",
+    "priceLamports": "100000000",
+    "salesBalance": "0",
+    "totalRevenue": "0",
+    "rewardPerToken": "0"
   },
   "evidence": {
-    "publicKey": "wEHToLBzCu4cWCh1YhfecPQP7Jph7XUFCcT6Jp3cTzB",
-    "project": "CRtnLT9s3JdRdek39RUkuHCcxwgT2HmrpxsjfwNDuDCD",
+    "publicKey": "98q5drLnLkReLByEjvWzmbkHXTZNwWQohjX5hLs5Tzes",
+    "project": "8FF1tAhD3RGRiFN8uVTN6dYcUx1scH4czPZXosmZerTA",
     "evidenceId": "0",
     "submitter": "HHK352gcEYtYD23siG1D6jQfmk8oRuSw93nPW2F5MUGZ",
     "sha256Hex": "eefffde37333cad8dcda5671ca067ef54483da858ea380d5155c15ea37e3f7be",
@@ -32,11 +39,11 @@
     "evidenceType": "generation_report",
     "issuerLabel": "SolarProof demo",
     "issuedAt": null,
-    "committedAt": "1795717069",
+    "committedAt": "1795801172",
     "version": 1,
     "supersedes": null,
     "status": "committed",
-    "bump": 254
+    "bump": 255
   },
-  "capturedAt": "2026-11-26T18:17:51.378Z"
+  "capturedAt": "2026-11-27T17:39:33.929Z"
 }

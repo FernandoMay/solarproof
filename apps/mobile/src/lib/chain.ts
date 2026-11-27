@@ -41,6 +41,11 @@ export async function loadEvidenceForProject(projectKey: string): Promise<Array<
 }
 
 /** Build the commit_evidence instruction for a connected wallet to sign. */
+export async function buildPurchaseInstruction(args: { buyer: any; programId: any; projectId: bigint | number; amount: bigint | number }) {
+  const { encodePurchase } = await import("@solarproof/solana");
+  return encodePurchase({ buyer: args.buyer, programId: args.programId, projectId: args.projectId, amount: args.amount });
+}
+
 export async function buildCommitEvidenceInstruction(args: {
   submitter: Address; project: string; evidenceId: bigint; sha256: Uint8Array;
   uri?: string; evidenceType: "installation_report"|"generation_report"|"maintenance_report"|"ownership_document"|"other";
@@ -51,6 +56,7 @@ export async function buildCommitEvidenceInstruction(args: {
 
 export async function buildCreateProjectInstruction(args: {
   creator: Address; projectId: bigint | number; name: string; descriptionUri?: string; locationLabel?: string; capacityKw?: bigint | number | null;
+  totalSupply?: bigint | number; priceLamports?: bigint | number; minPurchase?: bigint | number;
 }) {
   return encodeCreateProject({ ...args, programId: PROGRAM_ID });
 }

@@ -1,6 +1,6 @@
 # Solana Devnet — SolarProof evidence pack
 
-Generated 2026-11-26T18:17:51.378Z · cluster **devnet** · NOT mainnet.
+Generated 2026-11-27T17:39:33.929Z · cluster **devnet** · NOT mainnet.
 
 ## Program
 - Program ID: `BbuLUjYJTKv6QVxxaG4cCQhbiZR1DqBgYGk4RCtH22Tu`
@@ -8,14 +8,13 @@ Generated 2026-11-26T18:17:51.378Z · cluster **devnet** · NOT mainnet.
 - Explorer: https://explorer.solana.com/address/BbuLUjYJTKv6QVxxaG4cCQhbiZR1DqBgYGk4RCtH22Tu?cluster=devnet
 
 ## Transactions
-- **initialize** `38fBsti3bZjrsmwSbHazeA8xf63J15APhmFKoLkUZYEULGSroL5NL4dX63Ub3X2XLem5uqEGTwZzxF28xDfXgqPN` · slot 526595785 · [explorer](https://explorer.solana.com/tx/38fBsti3bZjrsmwSbHazeA8xf63J15APhmFKoLkUZYEULGSroL5NL4dX63Ub3X2XLem5uqEGTwZzxF28xDfXgqPN?cluster=devnet)
-- **create_project** `2E4G2q67Vt4zaCebbjUmiEwcKygnEN9M2PTK7EahbzQM5teDhFJvcfCZjWBWAJ2ZzNYbvJfqGaUaFhcGDwjgvVMU` · slot 526595791 · [explorer](https://explorer.solana.com/tx/2E4G2q67Vt4zaCebbjUmiEwcKygnEN9M2PTK7EahbzQM5teDhFJvcfCZjWBWAJ2ZzNYbvJfqGaUaFhcGDwjgvVMU?cluster=devnet)
-- **commit_evidence** `YSSRcKBiTKENf2XMBHqh7T8PvZ3kAZRRsms8AZ86DmeZRvGj9ajoiR1d5Gp4StSApRT5HGZr9SR5cYKeosEgTrQ` · slot 526595800 · [explorer](https://explorer.solana.com/tx/YSSRcKBiTKENf2XMBHqh7T8PvZ3kAZRRsms8AZ86DmeZRvGj9ajoiR1d5Gp4StSApRT5HGZr9SR5cYKeosEgTrQ?cluster=devnet) · sha256 `eefffde37333cad8dcda5671ca067ef54483da858ea380d5155c15ea37e3f7be`
+- **create_project** `4nbCcfdHPHEBXWo7BfLT6D1HSWB2WQ34Ksc92TK8MTvo3pg9rwpBMUBtko5bZB7qzPeHX6x9wA1BrL8ESWEyAhaY` · slot 526945523 · [explorer](https://explorer.solana.com/tx/4nbCcfdHPHEBXWo7BfLT6D1HSWB2WQ34Ksc92TK8MTvo3pg9rwpBMUBtko5bZB7qzPeHX6x9wA1BrL8ESWEyAhaY?cluster=devnet)
+- **commit_evidence** `5Yn9ZfAZySH3HmL8WdBfyR7pe4r9QcwissvDmh9MwJNcyPp3ootAGCdNHWUqisNmDX4wgrc71g2hdbH9YbN7ntL5` · slot 526945527 · [explorer](https://explorer.solana.com/tx/5Yn9ZfAZySH3HmL8WdBfyR7pe4r9QcwissvDmh9MwJNcyPp3ootAGCdNHWUqisNmDX4wgrc71g2hdbH9YbN7ntL5?cluster=devnet) · sha256 `eefffde37333cad8dcda5671ca067ef54483da858ea380d5155c15ea37e3f7be`
 
 ## Accounts
 - ProtocolConfig `HgGeC97k68kSqtAeaJxrYazGt2h5dePZS3ochLaoMZQc` (https://explorer.solana.com/address/HgGeC97k68kSqtAeaJxrYazGt2h5dePZS3ochLaoMZQc?cluster=devnet)
-- Project `CRtnLT9s3JdRdek39RUkuHCcxwgT2HmrpxsjfwNDuDCD` (https://explorer.solana.com/address/CRtnLT9s3JdRdek39RUkuHCcxwgT2HmrpxsjfwNDuDCD?cluster=devnet)
-- Evidence `wEHToLBzCu4cWCh1YhfecPQP7Jph7XUFCcT6Jp3cTzB` (https://explorer.solana.com/address/wEHToLBzCu4cWCh1YhfecPQP7Jph7XUFCcT6Jp3cTzB?cluster=devnet)
+- Project `8FF1tAhD3RGRiFN8uVTN6dYcUx1scH4czPZXosmZerTA` (https://explorer.solana.com/address/8FF1tAhD3RGRiFN8uVTN6dYcUx1scH4czPZXosmZerTA?cluster=devnet)
+- Evidence `98q5drLnLkReLByEjvWzmbkHXTZNwWQohjX5hLs5Tzes` (https://explorer.solana.com/address/98q5drLnLkReLByEjvWzmbkHXTZNwWQohjX5hLs5Tzes?cluster=devnet)
 
 ## Evidence integrity
 - Artifact: `evidence/devnet/samples/solarproof-generation-report.md`

@@ -33,3 +33,17 @@ export async function findEvidencePda(
     seeds: [utf8.encode(SEEDS.evidence), addressEncoder.encode(project), u64le(evidenceId)],
   });
 }
+
+export async function findParticipationPda(programId: Address, project: Address, holder: Address): Promise<ProgramDerivedAddress> {
+  return getProgramDerivedAddress({
+    programAddress: programId,
+    seeds: [utf8.encode(SEEDS.participation), addressEncoder.encode(project), addressEncoder.encode(holder)],
+  });
+}
+
+export async function findVaultPda(programId: Address): Promise<ProgramDerivedAddress> {
+  return getProgramDerivedAddress({
+    programAddress: programId,
+    seeds: [utf8.encode(SEEDS.vault)],
+  });
+}

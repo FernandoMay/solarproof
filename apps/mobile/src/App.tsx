@@ -27,6 +27,8 @@ import { WalletScreen } from "./screens/WalletScreen";
 import { ActivityScreen } from "./screens/ActivityScreen";
 import { AboutScreen } from "./screens/AboutScreen";
 import { ReceiptScreen } from "./screens/ReceiptScreen";
+import { PurchaseScreen } from "./screens/PurchaseScreen";
+import { PortfolioScreen } from "./screens/PortfolioScreen";
 import { C } from "./components/ui";
 
 installCryptoProvider();
@@ -68,7 +70,9 @@ type Route =
   | { name: "evidence"; project: string; evidenceId: bigint }
   | { name: "submit"; project: string; projectId: bigint }
   | { name: "receipt"; signature: string; title: string }
-  | { name: "about" };
+  | { name: "about" }
+  | { name: "purchase"; project: string; projectId: bigint }
+  | { name: "portfolio" };
 
 function Shell() {
   const [tab, setTab] = useState<Tab>("explore");
@@ -92,19 +96,27 @@ function Shell() {
           <View style={styles.badgeDot} />
           <Text style={styles.badgeText}>SOLANA {CLUSTER.toUpperCase()}</Text>
         </View>
+        <TouchableOpacity style={styles.portfolioBtn} onPress={() => setRoute({ name: "portfolio" })}>
+          <Text style={styles.portfolioBtnText}>📊</Text>
+        </TouchableOpacity>
       </View>
 
       <ScrollView style={styles.body} contentContainerStyle={{ padding: 16, paddingBottom: 32 }}>
         {route.name === "project" ? (
           <ProjectScreen projectKey={route.key} onBack={() => setRoute({ name: "tabs" })}
             onOpenEvidence={(project, evidenceId) => setRoute({ name: "evidence", project, evidenceId })}
-            onSubmit={(project, projectId) => setRoute({ name: "submit", project, projectId })} />
+            onSubmit={(project, projectId) => setRoute({ name: "submit", project, projectId })}
+            onBuy={(project, projectId) => setRoute({ name: "purchase", project, projectId })} />
         ) : route.name === "evidence" ? (
           <EvidenceScreen project={route.project} evidenceId={route.evidenceId} onBack={() => setRoute({ name: "tabs" })} />
         ) : route.name === "submit" ? (
           <SubmitEvidenceScreen project={route.project} projectId={route.projectId} onBack={() => setRoute({ name: "tabs" })} onDone={pushReceipt} />
         ) : route.name === "receipt" ? (
           <ReceiptScreen signature={route.signature} title={route.title} onBack={() => setRoute({ name: "tabs" })} />
+        ) : route.name === "purchase" ? (
+          <PurchaseScreen project={route.project} projectId={route.projectId} onBack={() => setRoute({ name: "tabs" })} onDone={pushReceipt} />
+        ) : route.name === "portfolio" ? (
+          <PortfolioScreen onBack={() => setRoute({ name: "tabs" })} />
         ) : route.name === "about" ? (
           <AboutScreen onBack={() => setRoute({ name: "tabs" })} />
         ) : tab === "explore" ? (
@@ -167,6 +179,8 @@ const styles = StyleSheet.create({
   badge: { flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: C.amberBg, borderWidth: 1, borderColor: C.amberBorder, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 },
   badgeDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: C.primary },
   badgeText: { fontSize: 10, fontWeight: "700", color: C.amberText, fontFamily: "JetBrainsMono_500Medium", letterSpacing: 0.5 },
+  portfolioBtn: { width: 36, height: 36, borderRadius: 8, backgroundColor: C.primaryBg, borderWidth: 1, borderColor: C.primaryBorder, justifyContent: "center", alignItems: "center" },
+  portfolioBtnText: { fontSize: 16 },
   body: { flex: 1, backgroundColor: C.bg },
   tabbar: { flexDirection: "row", backgroundColor: C.surface, borderTopWidth: 1, borderTopColor: C.border, paddingBottom: 4, paddingTop: 4 },
   tab: { flex: 1, alignItems: "center", paddingVertical: 6, position: "relative" },

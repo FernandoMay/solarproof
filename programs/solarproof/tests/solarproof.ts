@@ -91,7 +91,7 @@ describe("solarproof", () => {
       const count = (await program.account.protocolConfig.fetch(configPda)).projectCount.toNumber();
       const pda = projectPda(count);
       await program.methods
-        .createProject(new anchor.BN(count), "Solar Lima Miraflores", "https://example.org/p", "Lima, Peru", new anchor.BN(250))
+        .createProject(new anchor.BN(count), "Solar Lima Miraflores", "https://example.org/p", "Lima, Peru", new anchor.BN(250), new anchor.BN(1000), new anchor.BN(100000000), new anchor.BN(10))
         .accountsPartial({ creator: admin.publicKey, config: configPda, project: pda, systemProgram: SystemProgram.programId })
         .rpc();
 
@@ -115,7 +115,7 @@ describe("solarproof", () => {
       let failed = false;
       try {
         await program.methods
-          .createProject(new anchor.BN(bogus), "X", "", "", null)
+          .createProject(new anchor.BN(bogus), "X", "", "", null, new anchor.BN(100), new anchor.BN(100000000), new anchor.BN(1))
           .accountsPartial({ creator: admin.publicKey, config: configPda, project: projectPda(bogus), systemProgram: SystemProgram.programId })
           .rpc();
       } catch (e: any) {
@@ -130,7 +130,7 @@ describe("solarproof", () => {
       let failed = false;
       try {
         await program.methods
-          .createProject(new anchor.BN(count), "", "", "", null)
+          .createProject(new anchor.BN(count), "", "", "", null, new anchor.BN(100), new anchor.BN(100000000), new anchor.BN(1))
           .accountsPartial({ creator: admin.publicKey, config: configPda, project: projectPda(count), systemProgram: SystemProgram.programId })
           .rpc();
       } catch (e: any) {
@@ -145,7 +145,7 @@ describe("solarproof", () => {
       let failed = false;
       try {
         await program.methods
-          .createProject(new anchor.BN(count), "x".repeat(65), "", "", null)
+          .createProject(new anchor.BN(count), "x".repeat(65), "", "", null, new anchor.BN(100), new anchor.BN(100000000), new anchor.BN(1))
           .accountsPartial({ creator: admin.publicKey, config: configPda, project: projectPda(count), systemProgram: SystemProgram.programId })
           .rpc();
       } catch (e: any) {
@@ -159,7 +159,7 @@ describe("solarproof", () => {
       let failed = false;
       try {
         await program.methods
-          .createProject(new anchor.BN(count), "X", "https://user:pass@example.org/x", "", null)
+          .createProject(new anchor.BN(count), "X", "https://user:pass@example.org/x", "", null, new anchor.BN(100), new anchor.BN(100000000), new anchor.BN(1))
           .accountsPartial({ creator: admin.publicKey, config: configPda, project: projectPda(count), systemProgram: SystemProgram.programId })
           .rpc();
       } catch (e: any) {
@@ -174,7 +174,7 @@ describe("solarproof", () => {
       let failed = false;
       try {
         await program.methods
-          .createProject(new anchor.BN(count), "X", "", "", new anchor.BN(0))
+          .createProject(new anchor.BN(count), "X", "", "", new anchor.BN(0), new anchor.BN(100), new anchor.BN(100000000), new anchor.BN(1))
           .accountsPartial({ creator: admin.publicKey, config: configPda, project: projectPda(count), systemProgram: SystemProgram.programId })
           .rpc();
       } catch (e: any) {
@@ -193,7 +193,7 @@ describe("solarproof", () => {
       const count = (await program.account.protocolConfig.fetch(configPda)).projectCount.toNumber();
       pda = projectPda(count);
       await program.methods
-        .createProject(new anchor.BN(count), "Solar Cusco", "", "Cusco, Peru", null)
+        .createProject(new anchor.BN(count), "Solar Cusco", "", "Cusco, Peru", null, new anchor.BN(500), new anchor.BN(200000000), new anchor.BN(5))
         .accountsPartial({ creator: admin.publicKey, config: configPda, project: pda, systemProgram: SystemProgram.programId })
         .rpc();
     });
@@ -238,7 +238,7 @@ describe("solarproof", () => {
       const count = (await program.account.protocolConfig.fetch(configPda)).projectCount.toNumber();
       pda = projectPda(count);
       await program.methods
-        .createProject(new anchor.BN(count), "Solar Arequipa", "", "Arequipa, Peru", new anchor.BN(100))
+        .createProject(new anchor.BN(count), "Solar Arequipa", "", "Arequipa, Peru", new anchor.BN(100), new anchor.BN(200), new anchor.BN(50000000), new anchor.BN(1))
         .accountsPartial({ creator: admin.publicKey, config: configPda, project: pda, systemProgram: SystemProgram.programId })
         .rpc();
     });
@@ -407,7 +407,7 @@ describe("solarproof", () => {
       const count = (await program.account.protocolConfig.fetch(configPda)).projectCount.toNumber();
       pda = projectPda(count);
       await program.methods
-        .createProject(new anchor.BN(count), "Solar San Martín", "", "", null)
+        .createProject(new anchor.BN(count), "Solar San Martín", "", "", null, new anchor.BN(100), new anchor.BN(100000000), new anchor.BN(1))
         .accountsPartial({ creator: admin.publicKey, config: configPda, project: pda, systemProgram: SystemProgram.programId })
         .rpc();
       ev = evidencePda(pda, 0);
@@ -498,7 +498,7 @@ describe("solarproof", () => {
       failed = false;
       try {
         await program.methods
-          .createProject(new anchor.BN(count), "X", "", "", null)
+          .createProject(new anchor.BN(count), "X", "", "", null, new anchor.BN(100), new anchor.BN(100000000), new anchor.BN(1))
           .accountsPartial({ creator: admin.publicKey, config: configPda, project: projectPda(count), systemProgram: SystemProgram.programId })
           .rpc();
       } catch (e: any) {
@@ -512,7 +512,7 @@ describe("solarproof", () => {
       assert.equal((await program.account.protocolConfig.fetch(configPda)).paused, false);
     });
   });
-});
+
 
 function spreadEv(e: {
   evidenceId: anchor.BN;
@@ -527,3 +527,121 @@ function spreadEv(e: {
 ] {
   return [e.evidenceId, e.sha256, e.uri, e.evidenceType, e.issuerLabel, e.issuedAt, e.version];
 }
+
+// ---------------------------------------------------------------------------
+// Financial layer (purchase / deposit / claim / withdraw)
+// ---------------------------------------------------------------------------
+
+describe("financial", () => {
+  let projectPda: PublicKey;
+  let projectId: number;
+  let buyer: Keypair;
+  let participationPda: PublicKey;
+
+  before(async () => {
+    projectId = (await program.account.protocolConfig.fetch(configPda)).projectCount.toNumber();
+    projectPda = projectPdaTopLevel(projectId);
+    await program.methods
+      .createProject(new anchor.BN(projectId), "Financial Demo", "", "", null, new anchor.BN(1000), new anchor.BN(100000000), new anchor.BN(1))
+      .accountsPartial({ creator: admin.publicKey, config: configPda, project: projectPda, systemProgram: SystemProgram.programId })
+      .rpc();
+
+    buyer = Keypair.generate();
+    await airdrop(buyer.publicKey, 5_000_000_000);
+    participationPda = PublicKey.findProgramAddressSync(
+      [Buffer.from("participation"), projectPda.toBuffer(), buyer.publicKey.toBuffer()],
+      program.programId,
+    )[0];
+  });
+
+  it("buyer can purchase participation", async () => {
+    await program.methods
+      .purchase(new anchor.BN(10))
+      .accountsPartial({ buyer: buyer.publicKey, config: configPda, project: projectPda, participation: participationPda, vault: PublicKey.findProgramAddressSync([Buffer.from("vault")], program.programId)[0], systemProgram: SystemProgram.programId })
+      .signers([buyer])
+      .rpc();
+
+    const p = await program.account.project.fetch(projectPda);
+    assert.equal(p.minted.toNumber(), 10);
+    assert.equal(p.salesBalance.toNumber(), 1_000_000_000); // 10 * 100_000_000
+
+    const part = await program.account.participation.fetch(participationPda);
+    assert.equal(part.tokenBalance.toNumber(), 10);
+    assert.equal(part.holder.toBase58(), buyer.publicKey.toBase58());
+  });
+
+  it("creator can deposit revenue", async () => {
+    // fund admin for deposit
+    await airdrop(admin.publicKey, 2_000_000_000);
+    await program.methods
+      .depositRevenue(new anchor.BN(500_000_000), new anchor.BN(1000))
+      .accountsPartial({ depositor: admin.publicKey, config: configPda, project: projectPda, vault: PublicKey.findProgramAddressSync([Buffer.from("vault")], program.programId)[0], systemProgram: SystemProgram.programId })
+      .rpc();
+
+    const p = await program.account.project.fetch(projectPda);
+    assert.isTrue(p.rewardPerToken.toString() !== "0");
+    assert.equal(p.totalRevenue.toNumber(), 1_500_000_000);
+    assert.equal(p.energyKwhDeclared!.toNumber(), 1000);
+  });
+
+  it("holder can claim revenue", async () => {
+    const before = await provider.connection.getBalance(buyer.publicKey);
+    const claimed = await program.methods
+      .claimRevenue()
+      .accountsPartial({ holder: buyer.publicKey, config: configPda, project: projectPda, participation: participationPda, vault: PublicKey.findProgramAddressSync([Buffer.from("vault")], program.programId)[0], systemProgram: SystemProgram.programId })
+      .signers([buyer])
+      .rpc();
+    // claim returns u64; verify via balance change
+    const after = await provider.connection.getBalance(buyer.publicKey);
+    assert.isTrue(after > before, "buyer balance should increase after claim");
+  });
+
+  it("creator can withdraw sales", async () => {
+    const before = await provider.connection.getBalance(admin.publicKey);
+    await program.methods
+      .withdrawSales(new anchor.BN(500_000_000))
+      .accountsPartial({ caller: admin.publicKey, config: configPda, project: projectPda, vault: PublicKey.findProgramAddressSync([Buffer.from("vault")], program.programId)[0], systemProgram: SystemProgram.programId })
+      .rpc();
+    const p = await program.account.project.fetch(projectPda);
+    assert.equal(p.salesBalance.toNumber(), 500_000_000);
+    const after = await provider.connection.getBalance(admin.publicKey);
+    assert.isTrue(after > before);
+  });
+
+  it("late buyer gets no share of earlier deposit", async () => {
+    // Create another project, buy early, deposit, then late buy, verify late gets 0
+    const pid = (await program.account.protocolConfig.fetch(configPda)).projectCount.toNumber();
+    const ppda = projectPdaTopLevel(pid);
+    await program.methods
+      .createProject(new anchor.BN(pid), "Late Buyer Test", "", "", null, new anchor.BN(1000), new anchor.BN(100000000), new anchor.BN(1))
+      .accountsPartial({ creator: admin.publicKey, config: configPda, project: ppda, systemProgram: SystemProgram.programId })
+      .rpc();
+
+    const earlyBuyer = Keypair.generate();
+    await airdrop(earlyBuyer.publicKey, 5_000_000_000);
+    const earlyPart = PublicKey.findProgramAddressSync([Buffer.from("participation"), ppda.toBuffer(), earlyBuyer.publicKey.toBuffer()], program.programId)[0];
+    await program.methods.purchase(new anchor.BN(10)).accountsPartial({ buyer: earlyBuyer.publicKey, config: configPda, project: ppda, participation: earlyPart, vault: PublicKey.findProgramAddressSync([Buffer.from("vault")], program.programId)[0], systemProgram: SystemProgram.programId }).signers([earlyBuyer]).rpc();
+
+    await program.methods.depositRevenue(new anchor.BN(1_000_000_000), new anchor.BN(0)).accountsPartial({ depositor: admin.publicKey, config: configPda, project: ppda, vault: PublicKey.findProgramAddressSync([Buffer.from("vault")], program.programId)[0], systemProgram: SystemProgram.programId }).rpc();
+
+    const lateBuyer = Keypair.generate();
+    await airdrop(lateBuyer.publicKey, 5_000_000_000);
+    const latePart = PublicKey.findProgramAddressSync([Buffer.from("participation"), ppda.toBuffer(), lateBuyer.publicKey.toBuffer()], program.programId)[0];
+    await program.methods.purchase(new anchor.BN(10)).accountsPartial({ buyer: lateBuyer.publicKey, config: configPda, project: ppda, participation: latePart, vault: PublicKey.findProgramAddressSync([Buffer.from("vault")], program.programId)[0], systemProgram: SystemProgram.programId }).signers([lateBuyer]).rpc();
+
+    const lateClaimable = 0;
+    // Verify via participation account
+    const latePartAcc = await program.account.participation.fetch(latePart);
+    assert.equal(latePartAcc.pendingClaim.toNumber(), 0, "late buyer should have 0 pending claim from earlier deposit");
+  });
+});
+
+// helper alias (projectPda function already defined above as projectPda)
+
+function projectPdaTopLevel(projectId: number | bigint): PublicKey {
+  const id = Buffer.alloc(8);
+  id.writeBigUInt64LE(BigInt(projectId));
+  return PublicKey.findProgramAddressSync([Buffer.from("project"), id], new PublicKey("BbuLUjYJTKv6QVxxaG4cCQhbiZR1DqBgYGk4RCtH22Tu"))[0];
+}
+
+});

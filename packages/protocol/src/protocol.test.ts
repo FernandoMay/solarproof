@@ -18,7 +18,7 @@ describe("protocol", () => {
   });
 
   it("has all six instruction discriminators of length 8", () => {
-    expect(Object.keys(INSTRUCTION_DISCRIMINATORS)).toHaveLength(6);
+    expect(Object.keys(INSTRUCTION_DISCRIMINATORS)).toHaveLength(11);
     for (const d of Object.values(INSTRUCTION_DISCRIMINATORS)) expect(d).toHaveLength(8);
   });
 });
