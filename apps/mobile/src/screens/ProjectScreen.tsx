@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
-import { Badge, Btn, Card, KV, Notice, C } from "../components/ui";
+import { Badge, Btn, Card, KV, Notice, C, SectionHeader } from "../components/ui";
 import { loadProject, loadEvidenceForProject } from "../lib/chain";
 import type { ProjectAccount, EvidenceAccount } from "@solarproof/solana";
 
@@ -25,41 +25,51 @@ export function ProjectScreen({ projectKey, onBack, onOpenEvidence, onSubmit }:
   }, [projectKey]);
 
   return (
-    <View>
-      <Btn label="← Back" ghost onPress={onBack} />
-      {state.kind === "loading" && <Text style={s.muted}>Loading…</Text>}
-      {state.kind === "not_found" && <Notice>Project not found.</Notice>}
+    <View style={{ backgroundColor: C.bg }}>
+      <Btn label="← Volver" ghost onPress={onBack} />
+      {state.kind === "loading" && <Text style={s.muted}>Cargando proyecto…</Text>}
+      {state.kind === "not_found" && <Notice>Proyecto no encontrado.</Notice>}
       {state.kind === "error" && <Notice danger>{state.error}</Notice>}
       {state.kind === "ok" && (
         <>
-          <Card>
-            <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-              <Text style={s.h1}>{state.p.name}</Text><Badge label={state.p.status} kind="ok" />
+          <Card elevated>
+            <View style={s.headerRow}>
+              <Text style={s.title} numberOfLines={2}>{state.p.name}</Text>
+              <Badge label={state.p.status} kind={state.p.status === "active" ? "ok" : "warn"} />
             </View>
-            <Text style={s.muted}>{state.p.locationLabel || "Location not provided"}</Text>
-            <View style={{ height: 8 }} />
-            <KV k="Project PDA" v={state.p.publicKey} />
-            <KV k="Creator" v={state.p.creator} />
-            <KV k="Capacity (declared)" v={state.p.capacityKw !== null ? `${state.p.capacityKw.toString()} kW` : "Not provided"} />
-            <KV k="Energy (declared)" v={state.p.energyKwhDeclared !== null ? `${state.p.energyKwhDeclared.toString()} kWh` : "Not provided"} />
-            <KV k="Evidence" v={String(state.p.evidenceCount)} />
-            <Badge label="Creator-declared" kind="warn" />
+            <Text style={s.location}>{state.p.locationLabel || "Ubicación no proporcionada"}</Text>
+            <View style={s.divider} />
+            <KV k="Project PDA" v={state.p.publicKey} mono />
+            <KV k="Creator" v={state.p.creator} mono />
+            <KV k="Capacidad (declarada)" v={state.p.capacityKw !== null ? `${state.p.capacityKw.toString()} kW` : "No proporcionada"} />
+            <KV k="Energía (declarada)" v={state.p.energyKwhDeclared !== null ? `${state.p.energyKwhDeclared.toString()} kWh` : "No proporcionada"} />
+            <KV k="Evidencia" v={String(state.p.evidenceCount)} />
+            <View style={{ marginTop: 8 }}>
+              <Badge label="Creator-declared" kind="warn" />
+            </View>
           </Card>
-          <Notice>Capacity and energy are creator-declared. SolarProof does not independently verify the physical installation or production.</Notice>
 
-          <Btn label="＋ Commit evidence (wallet)" onPress={() => onSubmit(state.p.publicKey, state.p.projectId)} />
+          <Notice>Capacidad y energía son declaradas por el creador. SolarProof no verifica independientemente la instalación física ni la producción.</Notice>
 
-          <Text style={s.h2}>Evidence</Text>
-          {state.evidence.length === 0 && <Text style={s.muted}>No evidence committed.</Text>}
+          <Btn label="＋ Comprometer evidencia (wallet)" primary onPress={() => onSubmit(state.p.publicKey, state.p.projectId)} />
+
+          <SectionHeader title="Evidencia" subtitle={`${state.evidence.length} registro(s) on-chain`} />
+
+          {state.evidence.length === 0 && (
+            <View style={s.emptyCard}>
+              <Text style={s.muted}>Sin evidencia comprometida.</Text>
+            </View>
+          )}
           {state.evidence.map((e) => (
-            <TouchableOpacity key={e.publicKey} onPress={() => onOpenEvidence(state.p.publicKey, e.evidenceId)}>
+            <TouchableOpacity key={e.publicKey} onPress={() => onOpenEvidence(state.p.publicKey, e.evidenceId)} activeOpacity={0.7}>
               <Card>
-                <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
-                  <Text style={s.name}>#{e.evidenceId.toString()} · v{e.version}</Text>
+                <View style={s.evHeader}>
+                  <Text style={s.evTitle}>#{e.evidenceId.toString()} · v{e.version}</Text>
                   <Badge label={e.status} kind={e.status === "committed" ? "ok" : e.status === "revoked" ? "bad" : "warn"} />
                 </View>
-                <Text style={s.muted}>{e.issuerLabel || "Unknown issuer"} · {e.evidenceType.replace(/_/g, " ")}</Text>
+                <Text style={s.evSub}>{e.issuerLabel || "Emisor desconocido"} · {e.evidenceType.replace(/_/g, " ")}</Text>
                 <Text style={s.mono} numberOfLines={1}>sha256: {e.sha256Hex}</Text>
+                <Text style={s.viewLink}>Verificar →</Text>
               </Card>
             </TouchableOpacity>
           ))}
@@ -70,9 +80,15 @@ export function ProjectScreen({ projectKey, onBack, onOpenEvidence, onSubmit }:
 }
 
 const s = StyleSheet.create({
-  h1: { color: C.text, fontSize: 20, fontWeight: "800", flex: 1 },
-  h2: { color: C.text, fontSize: 17, fontWeight: "700", marginTop: 16, marginBottom: 8 },
-  muted: { color: C.muted, fontSize: 13, marginTop: 4 },
-  name: { color: C.text, fontWeight: "700" },
-  mono: { color: C.muted, fontSize: 11, fontFamily: "monospace", marginTop: 6 },
+  headerRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 4, gap: 8 },
+  title: { color: C.text, fontSize: 20, fontWeight: "700", fontFamily: "SpaceGrotesk_700Bold", flex: 1 },
+  location: { color: C.muted, fontSize: 13, fontFamily: "HankenGrotesk_400Regular", marginBottom: 8 },
+  divider: { height: 1, backgroundColor: C.border, marginVertical: 12 },
+  emptyCard: { backgroundColor: C.surface, borderWidth: 1, borderColor: C.border, borderRadius: 12, padding: 24, alignItems: "center", borderStyle: "dashed" },
+  evHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 4 },
+  evTitle: { color: C.text, fontSize: 15, fontWeight: "700", fontFamily: "SpaceGrotesk_700Bold" },
+  evSub: { color: C.muted, fontSize: 12, fontFamily: "HankenGrotesk_400Regular", marginBottom: 6 },
+  mono: { color: C.muted, fontSize: 11, fontFamily: "JetBrainsMono_400Regular", marginTop: 4 },
+  viewLink: { color: C.primary, fontSize: 12, fontWeight: "600", fontFamily: "HankenGrotesk_600SemiBold", marginTop: 6, textAlign: "right" },
+  muted: { color: C.muted, fontSize: 13, fontFamily: "HankenGrotesk_400Regular", marginTop: 8 },
 });

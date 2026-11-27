@@ -1,5 +1,5 @@
 import React from "react";
-import { View, Text, StyleSheet } from "react-native";
+import { View, Text, StyleSheet, Linking } from "react-native";
 import { Btn, Card, KV, Notice, C } from "../components/ui";
 import { explorerTxUrl } from "@solarproof/solana";
 import { CLUSTER, PROGRAM_ID } from "../config";
@@ -8,18 +8,16 @@ export function ReceiptScreen({ signature, title, onBack }: { signature: string;
   let url = "";
   try { url = explorerTxUrl(signature, CLUSTER); } catch { /* */ }
   return (
-    <View>
-      <Btn label="← Back" ghost onPress={onBack} />
-      <Notice>✓ {title} — Devnet. Verify on Solana Explorer. Not proof of factual accuracy.</Notice>
-      <Card>
-        <KV k="Transaction" v={signature} />
+    <View style={{ backgroundColor: C.bg }}>
+      <Btn label="← Volver" ghost onPress={onBack} />
+      <Notice success>✓ {title} — Devnet. Verifica en Solana Explorer. No es prueba de veracidad factual.</Notice>
+      <Card elevated>
+        <KV k="Transacción" v={signature} mono />
         <KV k="Cluster" v={CLUSTER} />
-        <KV k="Program" v={PROGRAM_ID} />
-        <KV k="Explorer" v={url} />
+        <KV k="Programa" v={PROGRAM_ID} mono />
+        <KV k="Explorer" v={url} mono />
       </Card>
-      <Btn label="Open on Solana Explorer" ghost onPress={() => { try { require("react-native").Linking.openURL(url); } catch {} }} />
+      <Btn label="Abrir en Solana Explorer" ghost onPress={() => { try { Linking.openURL(url); } catch {} }} />
     </View>
   );
 }
-
-const s = StyleSheet.create({});

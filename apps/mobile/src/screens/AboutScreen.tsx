@@ -1,41 +1,56 @@
 import React from "react";
 import { View, Text, StyleSheet } from "react-native";
-import { Btn, Notice, C } from "../components/ui";
+import { Btn, Notice, Card, KV, C, SectionHeader } from "../components/ui";
 
 export function AboutScreen({ onBack }: { onBack: () => void }) {
   return (
-    <View>
-      <Btn label="← Back" ghost onPress={onBack} />
-      <Text style={s.h1}>About / Methodology</Text>
-      <Text style={s.p}><Text style={s.b}>NikoSun SolarProof</Text> is a Solana Mobile + Solana Devnet experience for discovering solar projects and verifying the integrity of their evidence. It is a new Solana implementation informed by the existing NikoSun Stellar prototype; it does not migrate Stellar balances or claims.</Text>
-      <Notice>Discover. Verify. Participate. Prove. On Devnet. No real-money investment, no guaranteed yield, no legal-ownership claims.</Notice>
+    <View style={{ backgroundColor: C.bg }}>
+      <Btn label="← Volver" ghost onPress={onBack} />
+      <Text style={s.h1}>About / Metodología</Text>
 
-      <Text style={s.h2}>What a commitment proves</Text>
-      <Text style={s.p}>A specific wallet committed a 32-byte SHA-256 digest + compact metadata to a Solana program at a specific transaction. With the exact source bytes you can independently recompute the digest and compare.</Text>
+      <Card elevated>
+        <Text style={s.p}><Text style={s.bold}>NikoSun SolarProof</Text> es una experiencia Solana Mobile + Solana Devnet para descubrir proyectos solares y verificar la integridad de su evidencia. Es una nueva implementación Solana informada por el prototipo existente NikoSun Stellar; no migra balances ni claims de Stellar.</Text>
+      </Card>
 
-      <Text style={s.h2}>What it does NOT prove</Text>
-      <Text style={s.p}>Physical installation; document authenticity; accurate generation/capacity; legal title; fractional ownership; investment rights; returns; carbon credits; IoT-verified telemetry.</Text>
+      <Notice>Discover. Verify. Participate. Prove. En Devnet. Sin inversión real, sin rendimiento garantizado, sin claims de propiedad legal.</Notice>
 
-      <Text style={s.h2}>Verification states</Text>
-      <Text style={s.mono}>MATCH · MISMATCH · UNAVAILABLE · INVALID_METADATA · NOT_COMMITTED</Text>
-      <Text style={s.p}>MATCH = integrity match only; does not certify factual accuracy.</Text>
+      <SectionHeader title="Qué prueba un compromiso" />
+      <Card>
+        <Text style={s.p}>Una wallet específica comprometió un digest SHA-256 de 32 bytes + metadata compacta en un programa Solana en una transacción específica. Con los bytes exactos del fuente puedes recomputar el digest y comparar.</Text>
+      </Card>
 
-      <Text style={s.h2}>Provenance labels</Text>
-      <Text style={s.p}>Creator-declared · Document-supported · Independently attested · Unknown. Unknown values are shown as “Not provided”, never as 0.</Text>
+      <SectionHeader title="Qué NO prueba" />
+      <Card>
+        <Text style={s.p}>Instalación física; autenticidad del documento; cifras precisas de generación/capacidad; título legal; propiedad fraccionada; derechos de inversión; rendimientos; créditos de carbono; telemetría IoT-verificada.</Text>
+      </Card>
 
-      <Text style={s.h2}>Evidence committed vs physical verified</Text>
-      <Text style={s.mono}>Evidence committed ✓{"\n"}Physical asset independently verified ✕</Text>
+      <SectionHeader title="Estados de verificación" />
+      <Card>
+        <Text style={s.mono}>MATCH · MISMATCH · UNAVAILABLE · INVALID_METADATA · NOT_COMMITTED</Text>
+        <Text style={s.p}>MATCH = coincidencia de integridad solamente; no certifica veracidad factual.</Text>
+      </Card>
 
-      <Text style={s.h2}>Wallet safety</Text>
-      <Text style={s.p}>Connect a supported MWA wallet. Approve every transaction. Never share seed phrases. Validate cluster + program ID before signing. Failed/unknown transactions are never blindly resubmitted.</Text>
+      <SectionHeader title="Etiquetas de proveniencia" />
+      <Card>
+        <Text style={s.p}>Creator-declared · Document-supported · Independently attested · Unknown. Los valores desconocidos se muestran como "No proporcionado", nunca como 0.</Text>
+      </Card>
+
+      <SectionHeader title="Evidencia comprometida vs verificado físicamente" />
+      <Card>
+        <Text style={s.mono}>Evidencia comprometida ✓{"\n"}Activo físico verificado independientemente ✕</Text>
+      </Card>
+
+      <SectionHeader title="Seguridad de wallet" />
+      <Card>
+        <Text style={s.p}>Conecta una wallet MWA compatible. Aprueba cada transacción. Nunca compartas seed phrases. Valida cluster + Program ID antes de firmar. Las transacciones fallidas/desconocidas nunca se reenvían a ciegas.</Text>
+      </Card>
     </View>
   );
 }
 
 const s = StyleSheet.create({
-  h1: { color: C.text, fontSize: 22, fontWeight: "800", marginTop: 8 },
-  h2: { color: C.text, fontSize: 15, fontWeight: "700", marginTop: 14 },
-  p: { color: C.muted, fontSize: 13, marginTop: 4, lineHeight: 19 },
-  b: { color: C.text, fontWeight: "700" },
-  mono: { color: C.muted, fontSize: 12, fontFamily: "monospace", marginTop: 4 },
+  h1: { color: C.text, fontSize: 22, fontWeight: "700", fontFamily: "SpaceGrotesk_700Bold", marginTop: 8, marginBottom: 12 },
+  p: { color: C.muted, fontSize: 13, fontFamily: "HankenGrotesk_400Regular", marginTop: 4, lineHeight: 19 },
+  bold: { color: C.text, fontWeight: "700", fontFamily: "HankenGrotesk_600SemiBold" },
+  mono: { color: C.muted, fontSize: 12, fontFamily: "JetBrainsMono_400Regular", marginTop: 4, lineHeight: 18 },
 });
