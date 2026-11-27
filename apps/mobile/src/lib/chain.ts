@@ -19,7 +19,7 @@ export async function loadProjects(): Promise<Array<ProjectAccount & { publicKey
   for (const a of accounts) {
     const bytes = b64(Array.isArray(a.account.data) ? a.account.data[0] : (a.account.data as string));
     if (bytes.length < 8 || ![205,168,189,202,181,247,142,19].every((v,i)=>bytes[i]===v)) continue;
-    try { out.push({ ...decodeProject(bytes), publicKey: a.pubkey as string }); } catch { /* skip */ }
+    try { const proj = decodeProject(bytes); if (proj.priceLamports === 0n) continue; out.push({ ...proj, publicKey: a.pubkey as string }); } catch { /* skip */ }
   }
   return out.sort((x, y) => Number(x.projectId - y.projectId));
 }

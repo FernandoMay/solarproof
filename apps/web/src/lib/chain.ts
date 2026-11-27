@@ -71,7 +71,9 @@ export async function loadProjects(): Promise<LoadState<Array<ProjectAccount & {
       const bytes = base64ToBytes(b64);
       if (bytes.length < 8 || !PROJECT_DISC.every((v, i) => bytes[i] === v)) continue;
       try {
-        out.push({ ...decodeProject(bytes), publicKey: a.pubkey as Address });
+        const proj = decodeProject(bytes);
+        if (proj.priceLamports === 0n) continue; /* skip old-layout projects */
+        out.push({ ...proj, publicKey: a.pubkey as Address });
       } catch { /* skip non-conforming */ }
     }
     out.sort((x, y) => Number(x.projectId - y.projectId));
