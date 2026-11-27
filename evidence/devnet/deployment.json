@@ -7,9 +7,9 @@
   "configPda": "HgGeC97k68kSqtAeaJxrYazGt2h5dePZS3ochLaoMZQc",
   "admin": "HHK352gcEYtYD23siG1D6jQfmk8oRuSw93nPW2F5MUGZ",
   "paused": false,
-  "projectCount": "3",
+  "projectCount": "4",
   "artifactPath": "evidence/devnet/samples/solarproof-generation-report.md",
   "evidenceUri": "https://github.com/FernandoMay/solarproof/raw/solarproof-foundation/evidence/devnet/samples/solarproof-generation-report.md",
   "evidenceSha256Hex": "eefffde37333cad8dcda5671ca067ef54483da858ea380d5155c15ea37e3f7be",
-  "generatedAt": "2026-11-27T19:25:21.509Z"
+  "generatedAt": "2026-11-27T19:30:27.342Z"
 }
