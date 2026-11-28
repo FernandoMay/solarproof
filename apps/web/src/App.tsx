@@ -166,8 +166,8 @@ function ProjectView({ projectKey, onBack, onOpenEvidence }: { projectKey: strin
         <dt>Ingresos totales</dt><dd>{(Number(p.totalRevenue) / 1e9).toFixed(4)} SOL</dd>
       <dt>Confidence</dt><dd><span className="badge warn">Creator-declared</span></dd>
       </dl>
-      <h2>Pagar con Pollar (USDC)</h2>
-      <PollarPaymentSection projectPda={p.publicKey} amount="1" />
+      <h2>Contribuir con Pollar (USDC)</h2>
+      <PollarPaymentSection projectPda={p.publicKey} projectName={p.name} recipient={p.creator} />
       {p.descriptionUri && <p className="small muted mono truncate">description: {p.descriptionUri}</p>}
       <div className="notice">Capacity and energy values are <strong>creator-declared</strong>. SolarProof does not independently verify the physical installation or production.</div>
 
