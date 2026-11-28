@@ -39,3 +39,22 @@ Store in `evidence/devnet/`:
 - screenshots/
 
 Never commit private keys or wallet seed phrases.
+
+
+## 5. Web production deployment (Netlify)
+
+The repository root is the Netlify base directory. The configured command in `netlify.toml` builds the shared workspaces before the web app:
+
+```sh
+npm install
+npm run build -w @solarproof/protocol -w @solarproof/evidence -w @solarproof/solana
+npm run build -w @solarproof/web
+```
+
+Publish directory: `apps/web/dist`. Do not replace this with a web-only build: `@solarproof/web` imports the local `@solarproof/evidence` workspace and needs its generated output first.
+
+Production variables include the Solana Devnet settings, Supabase URL/publishable anon key, and `VITE_POLLAR_API_KEY`. The Pollar key must be a publishable app key; never place a private Pollar secret in a `VITE_*` variable. Optional `VITE_POLLAR_SOLANA_USDC_MINT` defaults to Circle USDC on Devnet.
+
+Pollar dashboard prerequisites: enable Solana Devnet, USDC, wallet provisioning/authentication, and the production web origin in Allowed Origins. A successful frontend build does not prove a Pollar payment; see `docs/POLLAR_INTEGRATION.md` for the real-payment acceptance steps.
+
+**Lockfile follow-up:** workspace dependencies were updated for Pollar 0.12.1 and the React Native SDK. Run `npm install` from the repository root and commit the regenerated `package-lock.json` before treating clean `npm ci` as reproducible. The current CI command's `npm ci || npm install` fallback does not replace committing the lockfile.

@@ -31,3 +31,10 @@ Avoid:
 - “Audited energy production.”
 - “Guaranteed yield.”
 - “Ownership token” unless legal and technical status is established.
+
+
+## Pollar track — claim only with transaction evidence
+
+Pollar web and React Native payment flows are now implemented in source using the official SDK. They send USDC to the project creator wallet and display the returned Solana transaction signature. This payment is a creator contribution, **not** the protocol's native-SOL participation purchase and does not create a Participation account.
+
+Do not claim the Pollar track as demonstrated until a real Pollar account completes authentication and wallet provisioning, a nonzero Devnet USDC transfer returns `status: "success"`, and the signature is independently checked for mint, sender, recipient, and amount. The native flow also needs a physical Android device run. Source integration alone is not E2E evidence. See `docs/POLLAR_INTEGRATION.md`.
