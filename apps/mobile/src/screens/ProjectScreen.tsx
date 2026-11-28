@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
+import { Audio } from "expo-av";
 import { Badge, Btn, Card, KV, Notice, C, SectionHeader } from "../components/ui";
 import { fetchSolarIrradiance, isFirecrawlEnabled } from "../lib/firecrawl";
 import { generateProjectNarration, isElevenLabsEnabled } from "../lib/elevenlabs";
@@ -13,7 +14,8 @@ export function ProjectScreen({ projectKey, onBack, onOpenEvidence, onSubmit, on
   const [state, setState] = useState<State>({ kind: "loading" });
   const [error, setError] = useState<string | null>(null);
   const [solarData, setSolarData] = useState<any>(null);
-  const [narrationUrl, setNarrationUrl] = useState<string | null>(null);
+  const [narrationBase64, setNarrationBase64] = useState<string | null>(null);
+  const [sound, setSound] = useState<Audio.Sound | null>(null);
   const [loadingSolar, setLoadingSolar] = useState(false);
   const [loadingNarration, setLoadingNarration] = useState(false);
 
@@ -128,13 +130,21 @@ export function ProjectScreen({ projectKey, onBack, onOpenEvidence, onSubmit, on
                     evidenceCount: state.p.evidenceCount,
                     status: state.p.status,
                   });
-                  if (res.audioUrl) setNarrationUrl(res.audioUrl);
-                  else setError(res.error || "Error generando narración");
+                  if (res.audioBase64) {
+                    setNarrationBase64(res.audioBase64);
+                    // Play audio
+                    if (sound) { await sound.unloadAsync(); }
+                    const { sound: newSound } = await Audio.Sound.createAsync(
+                      { uri: `data:audio/mp3;base64,${res.audioBase64}` },
+                      { shouldPlay: true }
+                    );
+                    setSound(newSound);
+                  } else setError(res.error || "Error generando narración");
                 } finally { setLoadingNarration(false); }
               }} />
           )}
-          {narrationUrl && (
-            <Notice success>Narración generada. Reproduce el audio en el navegador o guarda el archivo.</Notice>
+          {narrationBase64 && (
+            <Notice success>Narración generada y reproducida. 🔊</Notice>
           )}
         </>
       )}

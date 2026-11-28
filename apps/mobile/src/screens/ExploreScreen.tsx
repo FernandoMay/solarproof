@@ -55,6 +55,28 @@ export function ExploreScreen({ onOpenProject, onOpenAbout }: { onOpenProject: (
       setPaused(cfg?.paused ?? false);
       setState({ kind: "ok", items });
       cacheSet("projects", items, 30_000);
+      // Sync to Supabase for fast discovery
+      try {
+        const { syncProjectToSupabase, isSupabaseEnabled } = await import("../lib/supabase");
+        if (isSupabaseEnabled()) {
+          for (const p of items) {
+            await syncProjectToSupabase({
+              publicKey: p.publicKey,
+              name: p.name,
+              locationLabel: p.locationLabel,
+              capacityKw: p.capacityKw,
+              energyKwhDeclared: p.energyKwhDeclared,
+              status: p.status,
+              evidenceCount: p.evidenceCount,
+              priceLamports: p.priceLamports,
+              totalSupply: p.totalSupply,
+              minted: p.minted,
+              creator: p.creator,
+              network: "devnet",
+            });
+          }
+        }
+      } catch { /* Supabase sync is optional */ }
     } catch (e) {
       setState({ kind: "error", error: e instanceof Error ? e.message : String(e) });
     } finally {
