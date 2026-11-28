@@ -24,3 +24,22 @@ Generated 2026-11-27T19:30:27.344Z · cluster **devnet** · NOT mainnet.
 ## Honest boundary
 Devnet demonstration. A committed hash proves file integrity against an on-chain commitment,
 not physical installation, document authenticity, accurate energy figures, legal title, or returns.
+
+## Financial E2E (Project 10)
+
+| Operation | Signature | Slot | Explorer |
+|---|---|---|---|
+| create_project | `2Vcj74hoVwKVgfNjKuWhHagYkYFXQmpgnt7Rj7kX6THs5gwGq6Jc4CwuSPA9ot9Un1pUsDvnhdpMHzt5aL1H1FkE` | 527304533 | [explorer](https://explorer.solana.com/tx/2Vcj74hoVwKVgfNjKuWhHagYkYFXQmpgnt7Rj7kX6THs5gwGq6Jc4CwuSPA9ot9Un1pUsDvnhdpMHzt5aL1H1FkE?cluster=devnet) |
+| purchase (5 tokens) | `3dnDaxC6ES87nqKKFdmXBVtVxU9XbwM61wNzbBnS82Bw3LFLjrCwePzRjZ6tDGbW1Pp62Wt8mLupNTU9N7Kvjw2W` | 527304546 | [explorer](https://explorer.solana.com/tx/3dnDaxC6ES87nqKKFdmXBVtVxU9XbwM61wNzbBnS82Bw3LFLjrCwePzRjZ6tDGbW1Pp62Wt8mLupNTU9N7Kvjw2W?cluster=devnet) |
+| deposit_revenue (0.1 SOL) | `2xUV6CuR2BAsCnY5FthCyZXMMCeikpJGSjobvWxnjAGx668ENHj7MCVheCgk1JftdovmEUiZkTaJYQQQdiPN5Rtc` | 527304560 | [explorer](https://explorer.solana.com/tx/2xUV6CuR2BAsCnY5FthCyZXMMCeikpJGSjobvWxnjAGx668ENHj7MCVheCgk1JftdovmEUiZkTaJYQQQdiPN5Rtc?cluster=devnet) |
+| claim_revenue | `4PVTRMQd3MKsCcM6gBDHeA8ADsRDnekD7dG2DBDYMWrHxbHqR9TVADwRCnUZV69582Qcs9GoivTUyVFG5CGxfV3Z` | 527304573 | [explorer](https://explorer.solana.com/tx/4PVTRMQd3MKsCcM6gBDHeA8ADsRDnekD7dG2DBDYMWrHxbHqR9TVADwRCnUZV69582Qcs9GoivTUyVFG5CGxfV3Z?cluster=devnet) |
+| withdraw_sales (0.025 SOL) | `5vQi2MzZK5qXrYLPVidy4UMRhQVUqQeurhAYgbdHwr3FTmuU3PuXXr9BJEo213xr2s1sPdpYxHkHAjtV3U7vuG5R` | 527304590 | [explorer](https://explorer.solana.com/tx/5vQi2MzZK5qXrYLPVidy4UMRhQVUqQeurhAYgbdHwr3FTmuU3PuXXr9BJEo213xr2s1sPdpYxHkHAjtV3U7vuG5R?cluster=devnet) |
+
+### Final state (Project 10)
+- minted: 5 / 1000
+- sales_balance: 25,000,000 lamports (0.025 SOL)
+- total_revenue: 150,000,000 lamports (0.15 SOL)
+- token_balance (holder): 5
+- pending_claim: 0 (all claimed)
+- total_claimed: 100,000,000 lamports (0.1 SOL)
+- vault balance: 25,000,000 lamports (isolated per-project)

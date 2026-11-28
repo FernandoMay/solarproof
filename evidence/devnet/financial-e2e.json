@@ -1,7 +1,42 @@
 {
   "cluster": "devnet",
   "programId": "BbuLUjYJTKv6QVxxaG4cCQhbiZR1DqBgYGk4RCtH22Tu",
-  "transactions": [],
+  "projectId": 10,
+  "projectPda": "8FF1tAhD3RGRiFN8uVTN6dYcUx1scH4czPZXosmZerTA",
+  "vaultPda": "4fEf5ugaea2vd3gLaK57xnvYYr7CNC8oZzhhBpqBuYfC",
+  "participationPda": "derived from [participation, project, holder]",
+  "transactions": [
+    {
+      "name": "create_project",
+      "signature": "2Vcj74hoVwKVgfNjKuWhHagYkYFXQmpgnt7Rj7kX6THs5gwGq6Jc4CwuSPA9ot9Un1pUsDvnhdpMHzt5aL1H1FkE",
+      "slot": "527304533",
+      "explorer": "https://explorer.solana.com/tx/2Vcj74hoVwKVgfNjKuWhHagYkYFXQmpgnt7Rj7kX6THs5gwGq6Jc4CwuSPA9ot9Un1pUsDvnhdpMHzt5aL1H1FkE?cluster=devnet"
+    },
+    {
+      "name": "purchase (5 tokens @ 0.01 SOL)",
+      "signature": "3dnDaxC6ES87nqKKFdmXBVtVxU9XbwM61wNzbBnS82Bw3LFLjrCwePzRjZ6tDGbW1Pp62Wt8mLupNTU9N7Kvjw2W",
+      "slot": "527304546",
+      "explorer": "https://explorer.solana.com/tx/3dnDaxC6ES87nqKKFdmXBVtVxU9XbwM61wNzbBnS82Bw3LFLjrCwePzRjZ6tDGbW1Pp62Wt8mLupNTU9N7Kvjw2W?cluster=devnet"
+    },
+    {
+      "name": "deposit_revenue (0.1 SOL + 500 kWh)",
+      "signature": "2xUV6CuR2BAsCnY5FthCyZXMMCeikpJGSjobvWxnjAGx668ENHj7MCVheCgk1JftdovmEUiZkTaJYQQQdiPN5Rtc",
+      "slot": "527304560",
+      "explorer": "https://explorer.solana.com/tx/2xUV6CuR2BAsCnY5FthCyZXMMCeikpJGSjobvWxnjAGx668ENHj7MCVheCgk1JftdovmEUiZkTaJYQQQdiPN5Rtc?cluster=devnet"
+    },
+    {
+      "name": "claim_revenue",
+      "signature": "4PVTRMQd3MKsCcM6gBDHeA8ADsRDnekD7dG2DBDYMWrHxbHqR9TVADwRCnUZV69582Qcs9GoivTUyVFG5CGxfV3Z",
+      "slot": "527304573",
+      "explorer": "https://explorer.solana.com/tx/4PVTRMQd3MKsCcM6gBDHeA8ADsRDnekD7dG2DBDYMWrHxbHqR9TVADwRCnUZV69582Qcs9GoivTUyVFG5CGxfV3Z?cluster=devnet"
+    },
+    {
+      "name": "withdraw_sales (0.025 SOL)",
+      "signature": "5vQi2MzZK5qXrYLPVidy4UMRhQVUqQeurhAYgbdHwr3FTmuU3PuXXr9BJEo213xr2s1sPdpYxHkHAjtV3U7vuG5R",
+      "slot": "527304590",
+      "explorer": "https://explorer.solana.com/tx/5vQi2MzZK5qXrYLPVidy4UMRhQVUqQeurhAYgbdHwr3FTmuU3PuXXr9BJEo213xr2s1sPdpYxHkHAjtV3U7vuG5R?cluster=devnet"
+    }
+  ],
   "balances": {
     "minted": "5",
     "salesBalance": "25000000",
@@ -10,5 +45,14 @@
     "pendingClaim": "0",
     "totalClaimed": "100000000",
     "vaultBalance": "25000000"
-  }
+  },
+  "verification": {
+    "purchaseAmount": "5 tokens @ 0.01 SOL = 0.05 SOL",
+    "depositAmount": "0.1 SOL + 500 kWh energy",
+    "claimAmount": "0.1 SOL (full revenue share)",
+    "withdrawAmount": "0.025 SOL (half of sales balance)",
+    "vaultIsolation": "Vault PDA derived from [b\"vault\", project_pubkey] - per-project isolation",
+    "oldGlobalVault": "G4sdgtH58eeR2dQEfZVRoxpvagkJWmJunoz6cCnnAzVV had 0 SOL - no migration needed"
+  },
+  "generatedAt": "2026-11-28T19:00:00.000Z"
 }
