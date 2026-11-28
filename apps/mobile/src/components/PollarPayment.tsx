@@ -82,7 +82,6 @@ export function PollarMobilePayment({ projectName, projectPda, recipient, onDone
       <Text style={styles.meta}>Project PDA: {projectPda}</Text>
       <Text style={styles.meta}>Devnet · USDC mint: {POLLAR_USDC_MINT}</Text>
 
-      {configStatus === "loading" && <Notice>Pollar está cargando la configuración de la aplicación…</Notice>}
       {configStatus === "error" && (
         <Notice danger>
           Pollar no pudo cargar la configuración: {configError || "error desconocido"}
@@ -104,7 +103,7 @@ export function PollarMobilePayment({ projectName, projectPda, recipient, onDone
             editable={!busy}
             style={styles.input}
           />
-          <Btn label={phase === "sending" ? "Firmando y enviando…" : "Enviar USDC con Pollar"} disabled={busy || phase === "pending" || configStatus !== "ready"} onPress={() => void pay()} />
+          <Btn label={phase === "sending" ? "Firmando y enviando…" : "Enviar USDC con Pollar"} disabled={busy || configStatus !== "ready"} onPress={() => void pay()} />
         </>
       )}
 
