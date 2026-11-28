@@ -11,8 +11,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@pollar/core": "^0.12.0",
-    "@pollar/react": "^0.12.0",
+    "@pollar/core": "^0.12.1",
+    "@pollar/react": "^0.12.1",
     "@solana/kit": "^8.6.0",
     "@solarproof/evidence": "*",
     "@solarproof/protocol": "*",

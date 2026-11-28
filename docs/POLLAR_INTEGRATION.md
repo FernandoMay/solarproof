@@ -55,7 +55,7 @@ Capture the exact signature, wallet addresses, mint, amount, and a screen record
 
 ## Native app status
 
-The existing React Native helper still only initializes `@pollar/core` and attempts to read app configuration. It is not a native payment flow and is not evidence for the Pollar mobile track. Native Pollar authentication, secure storage, wallet provisioning, and payment signing must be integrated and device-tested separately before claiming mobile E2E.
+The React Native app now mounts `@pollar/react-native` with the Expo SecureStore adapter and required runtime polyfills. Its project view exposes Pollar authentication, Pollar-managed wallet provisioning through the official `WalletButton` (so the dashboard custody policy is respected), and the same USDC `sendPayment` flow. This is implemented in source but has **not yet been verified on a physical Android device with a real Pollar account and a confirmed Devnet transaction**; do not claim native E2E until that evidence exists. Set `EXPO_PUBLIC_POLLAR_API_KEY` in the mobile build environment to the same publishable Pollar app key.
 
 ## Credential hygiene
 

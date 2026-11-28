@@ -2,22 +2,21 @@ import React, { useEffect, useState } from "react";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import { Badge, Btn, Card, KV, Notice, C, SectionHeader } from "../components/ui";
 import { fetchSolarIrradiance, isFirecrawlEnabled } from "../lib/firecrawl";
-import { isPollarEnabled, checkPollarHealth } from "../lib/pollar";
+import { PollarMobilePayment } from "../components/PollarPayment";
 import { generateProjectNarration, isElevenLabsEnabled } from "../lib/elevenlabs";
 import { loadProject, loadEvidenceForProject } from "../lib/chain";
 import type { ProjectAccount, EvidenceAccount } from "@solarproof/solana";
 
 type State = { kind: "loading" } | { kind: "ok"; p: ProjectAccount & { publicKey: string }; evidence: Array<EvidenceAccount & { publicKey: string }> } | { kind: "error"; error: string } | { kind: "not_found" };
 
-export function ProjectScreen({ projectKey, onBack, onOpenEvidence, onSubmit, onBuy, onCreator }:
-  { projectKey: string; onBack: () => void; onOpenEvidence: (project: string, evidenceId: bigint) => void; onSubmit: (project: string, projectId: bigint) => void; onBuy: (project: string, projectId: bigint) => void; onCreator: (project: string, projectId: bigint) => void }) {
+export function ProjectScreen({ projectKey, onBack, onOpenEvidence, onSubmit, onBuy, onCreator, pollarState, pollarError, onPollarDone }:
+  { projectKey: string; onBack: () => void; onOpenEvidence: (project: string, evidenceId: bigint) => void; onSubmit: (project: string, projectId: bigint) => void; onBuy: (project: string, projectId: bigint) => void; onCreator: (project: string, projectId: bigint) => void; pollarState: "unconfigured" | "loading" | "ready" | "error"; pollarError: string | null; onPollarDone: (signature: string, title: string) => void }) {
   const [state, setState] = useState<State>({ kind: "loading" });
   const [error, setError] = useState<string | null>(null);
   const [solarData, setSolarData] = useState<any>(null);
   const [narrationBase64, setNarrationBase64] = useState<string | null>(null);
   const [loadingSolar, setLoadingSolar] = useState(false);
   const [loadingNarration, setLoadingNarration] = useState(false);
-  const [pollarStatus, setPollarStatus] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -140,13 +139,16 @@ export function ProjectScreen({ projectKey, onBack, onOpenEvidence, onSubmit, on
             <Notice success>Narración generada por ElevenLabs. {narrationBase64.length} bytes de audio MP3. 🔊</Notice>
           )}
 
-          {isPollarEnabled() && (
-            <Btn label="💳 Verificar Pollar (payments)" ghost onPress={async () => {
-              const status = await checkPollarHealth();
-              setPollarStatus(status.available ? `Pollar disponible: ${status.message}` : `Pollar: ${status.message}`);
-            }} />
+          <SectionHeader title="Pollar · USDC payments" subtitle="Solana Devnet" />
+          {pollarState === "ready" ? (
+            <PollarMobilePayment projectName={state.p.name} projectPda={state.p.publicKey} recipient={state.p.creator} onDone={onPollarDone} />
+          ) : pollarState === "loading" ? (
+            <Notice>Pollar se está inicializando con almacenamiento seguro…</Notice>
+          ) : pollarState === "error" ? (
+            <Notice danger>No se pudo preparar Pollar: {pollarError || "error de almacenamiento seguro"}</Notice>
+          ) : (
+            <Notice>Configura EXPO_PUBLIC_POLLAR_API_KEY con una publishable app key para habilitar pagos Pollar en la app nativa.</Notice>
           )}
-          {pollarStatus && <Notice>{pollarStatus}</Notice>}
         </>
       )}
     </View>
