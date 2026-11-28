@@ -17,6 +17,9 @@ import {
   JetBrainsMono_600SemiBold,
 } from "@expo-google-fonts/jetbrains-mono";
 import { createSolanaDevnet, MobileWalletProvider } from "@wallet-ui/react-native-kit";
+import { PollarProvider } from "@pollar/react-native";
+import type { PollarClientConfig } from "@pollar/core";
+import { createSecureStoreAdapter } from "@pollar/core/adapters/expo";
 import { installCryptoProvider } from "./lib/crypto";
 import { CLUSTER, RPC_URL, WALLET_IDENTITY, PROGRAM_ID } from "./config";
 import { ExploreScreen } from "./screens/ExploreScreen";
@@ -34,9 +37,28 @@ import { C } from "./components/ui";
 
 installCryptoProvider();
 
+const POLLAR_API_KEY = process.env.EXPO_PUBLIC_POLLAR_API_KEY || "";
+type PollarRuntimeState = "unconfigured" | "loading" | "ready" | "error";
+
 type Tab = "explore" | "evidence" | "activity" | "profile";
 
 export default function App() {
+  const [pollarConfig, setPollarConfig] = useState<PollarClientConfig | null>(null);
+  const [pollarError, setPollarError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!POLLAR_API_KEY) return;
+    let mounted = true;
+    void createSecureStoreAdapter()
+      .then((storage) => {
+        if (mounted) setPollarConfig({ apiKey: POLLAR_API_KEY, storage });
+      })
+      .catch((cause) => {
+        if (mounted) setPollarError(cause instanceof Error ? cause.message : String(cause));
+      });
+    return () => { mounted = false; };
+  }, []);
+
   const [fontsLoaded] = useFonts({
     SpaceGrotesk_500Medium,
     SpaceGrotesk_700Bold,
@@ -57,12 +79,20 @@ export default function App() {
   }
 
   const cluster = createSolanaDevnet({ url: RPC_URL });
-
-  return (
+  const pollarState: PollarRuntimeState = !POLLAR_API_KEY
+    ? "unconfigured"
+    : pollarConfig
+      ? "ready"
+      : pollarError
+        ? "error"
+        : "loading";
+  const app = (
     <MobileWalletProvider cluster={cluster} identity={WALLET_IDENTITY}>
-      <Shell />
+      <Shell pollarState={pollarState} pollarError={pollarError} />
     </MobileWalletProvider>
   );
+
+  return pollarConfig ? <PollarProvider config={pollarConfig}>{app}</PollarProvider> : app;
 }
 
 type Route =
@@ -76,7 +106,7 @@ type Route =
   | { name: "creator"; project: string; projectId: bigint }
   | { name: "portfolio" };
 
-function Shell() {
+function Shell({ pollarState, pollarError }: { pollarState: PollarRuntimeState; pollarError: string | null }) {
   const [tab, setTab] = useState<Tab>("explore");
   const [route, setRoute] = useState<Route>({ name: "tabs" });
   const [activity, setActivity] = useState<Array<{ signature: string; label: string; at: string }>>([]);
@@ -109,7 +139,8 @@ function Shell() {
             onOpenEvidence={(project, evidenceId) => setRoute({ name: "evidence", project, evidenceId })}
             onSubmit={(project, projectId) => setRoute({ name: "submit", project, projectId })}
             onBuy={(project, projectId) => setRoute({ name: "purchase", project, projectId })}
-            onCreator={(project, projectId) => setRoute({ name: "creator", project, projectId })} />
+            onCreator={(project, projectId) => setRoute({ name: "creator", project, projectId })}
+            pollarState={pollarState} pollarError={pollarError} onPollarDone={pushReceipt} />
         ) : route.name === "evidence" ? (
           <EvidenceScreen project={route.project} evidenceId={route.evidenceId} onBack={() => setRoute({ name: "tabs" })} />
         ) : route.name === "submit" ? (
