@@ -1,0 +1,14 @@
+{
+  "cluster": "devnet",
+  "programId": "BbuLUjYJTKv6QVxxaG4cCQhbiZR1DqBgYGk4RCtH22Tu",
+  "transactions": [],
+  "balances": {
+    "minted": "5",
+    "salesBalance": "25000000",
+    "totalRevenue": "150000000",
+    "tokenBalance": "5",
+    "pendingClaim": "0",
+    "totalClaimed": "100000000",
+    "vaultBalance": "25000000"
+  }
+}
