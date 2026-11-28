@@ -8,6 +8,7 @@ import { CLUSTER, PROGRAM_ID } from "../config";
 import { findParticipationPda, fetchAccountData, decodeParticipation } from "@solarproof/solana";
 import { getRpc } from "../config";
 import { explorerTxUrl } from "@solarproof/solana";
+import { isPollarEnabled, pollarPaymentStatus } from "../lib/pollar";
 
 export function PurchaseScreen({ project, projectId, onBack, onDone }:
   { project: string; projectId: bigint; onBack: () => void; onDone: (signature: string, title: string) => void }) {
@@ -17,6 +18,7 @@ export function PurchaseScreen({ project, projectId, onBack, onDone }:
   const [error, setError] = useState<string | null>(null);
   const [signature, setSignature] = useState<string | null>(null);
   const [participation, setParticipation] = useState<any>(null);
+  const [pollarStatus, setPollarStatus] = useState<string | null>(null);
 
   async function buy() {
     setError(null);
@@ -59,6 +61,14 @@ export function PurchaseScreen({ project, projectId, onBack, onDone }:
 
       <Text style={s.label}>Cantidad de tokens a comprar</Text>
       <TextInput style={s.input} value={amount} onChangeText={setAmount} keyboardType="number-pad" placeholder="10" placeholderTextColor={C.mutedLight} />
+
+      {isPollarEnabled() && (
+        <Btn label="💳 Verificar Pollar (payments)" ghost onPress={async () => {
+          const status = await pollarPaymentStatus();
+          setPollarStatus(status.available ? `Pollar disponible: ${status.message}` : `Pollar: ${status.message}`);
+        }} />
+      )}
+      {pollarStatus && <Notice>{pollarStatus}</Notice>}
 
       <Btn label={phase === "signing" ? "Esperando wallet…" : phase === "confirming" ? "Confirmando…" : "Firmar y comprar en Devnet"}
         disabled={!wallet.account || phase === "signing" || phase === "confirming"} onPress={() => void buy()} />
