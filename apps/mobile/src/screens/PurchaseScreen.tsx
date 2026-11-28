@@ -8,7 +8,6 @@ import { CLUSTER, PROGRAM_ID } from "../config";
 import { findParticipationPda, fetchAccountData, decodeParticipation } from "@solarproof/solana";
 import { getRpc } from "../config";
 import { explorerTxUrl } from "@solarproof/solana";
-import { isPollarEnabled } from "../lib/pollar";
 
 export function PurchaseScreen({ project, projectId, onBack, onDone }:
   { project: string; projectId: bigint; onBack: () => void; onDone: (signature: string, title: string) => void }) {
@@ -18,7 +17,6 @@ export function PurchaseScreen({ project, projectId, onBack, onDone }:
   const [error, setError] = useState<string | null>(null);
   const [signature, setSignature] = useState<string | null>(null);
   const [participation, setParticipation] = useState<any>(null);
-  const [paymentMethod, setPaymentMethod] = useState<"sol" | "usdc">("sol");
 
   async function buy() {
     setError(null);
@@ -58,17 +56,6 @@ export function PurchaseScreen({ project, projectId, onBack, onDone }:
       </Card>
 
       {!wallet.account ? <Notice danger>Conecta una wallet Solana (Profile → Conectar) antes de comprar.</Notice> : <Notice success>Conectada: {wallet.account.address.slice(0, 8)}…{wallet.account.address.slice(-6)}</Notice>}
-
-      <Text style={s.label}>Método de pago</Text>
-      <View style={s.methodRow}>
-        <TouchableOpacity style={[s.methodBtn, paymentMethod === "sol" && s.methodBtnActive]} onPress={() => setPaymentMethod("sol")}>
-          <Text style={[s.methodBtnText, paymentMethod === "sol" && s.methodBtnTextActive]}>◎ SOL nativo</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={[s.methodBtn, paymentMethod === "usdc" && s.methodBtnActive]} onPress={() => setPaymentMethod("usdc")}>
-          <Text style={[s.methodBtnText, paymentMethod === "usdc" && s.methodBtnTextActive]}>$ USDC (Pollar)</Text>
-        </TouchableOpacity>
-      </View>
-      {paymentMethod === "usdc" && <Notice>Pago con USDC vía Pollar — stablecoin settlement en Solana.</Notice>}
 
       <Text style={s.label}>Cantidad de tokens a comprar</Text>
       <TextInput style={s.input} value={amount} onChangeText={setAmount} keyboardType="number-pad" placeholder="10" placeholderTextColor={C.mutedLight} />

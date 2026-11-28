@@ -134,6 +134,17 @@ CI status is intentionally not used as a completion criterion here; local build/
 
 Reproduce the deployment seed flow with the repository scripts and use the evidence pack for the recorded Devnet transactions and account snapshots.
 
+## Partner integrations (honest status)
+
+| Partner | Track prize | Code status | Requires |
+|---|---|---|---|
+| Supabase | $100 credits | Client + schema + sync helpers written | Supabase project URL/key + schema applied |
+| Firecrawl | $1,197 | REST API call implemented | Firecrawl API key |
+| ElevenLabs | $897 | REST API call implemented | ElevenLabs API key |
+| Pollar | $500 | **Placeholder only** — not integrated | Full Pollar SDK integration (not done) |
+
+**Pollar is NOT presented as a functional integration.** The toggle was removed from the UI. Do not claim this track unless fully implemented.
+
 ## Migration from NikoSun Stellar
 
 See `docs/MIGRATION_FROM_STELLAR.md` and `docs/AUDIT.md`.
