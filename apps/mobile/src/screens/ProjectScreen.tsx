@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import { Badge, Btn, Card, KV, Notice, C, SectionHeader } from "../components/ui";
 import { fetchSolarIrradiance, isFirecrawlEnabled } from "../lib/firecrawl";
+import { isPollarEnabled, checkPollarHealth } from "../lib/pollar";
 import { generateProjectNarration, isElevenLabsEnabled } from "../lib/elevenlabs";
 import { loadProject, loadEvidenceForProject } from "../lib/chain";
 import type { ProjectAccount, EvidenceAccount } from "@solarproof/solana";
@@ -16,6 +17,7 @@ export function ProjectScreen({ projectKey, onBack, onOpenEvidence, onSubmit, on
   const [narrationBase64, setNarrationBase64] = useState<string | null>(null);
   const [loadingSolar, setLoadingSolar] = useState(false);
   const [loadingNarration, setLoadingNarration] = useState(false);
+  const [pollarStatus, setPollarStatus] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -137,6 +139,14 @@ export function ProjectScreen({ projectKey, onBack, onOpenEvidence, onSubmit, on
           {narrationBase64 && (
             <Notice success>Narración generada por ElevenLabs. {narrationBase64.length} bytes de audio MP3. 🔊</Notice>
           )}
+
+          {isPollarEnabled() && (
+            <Btn label="💳 Verificar Pollar (payments)" ghost onPress={async () => {
+              const status = await checkPollarHealth();
+              setPollarStatus(status.available ? `Pollar disponible: ${status.message}` : `Pollar: ${status.message}`);
+            }} />
+          )}
+          {pollarStatus && <Notice>{pollarStatus}</Notice>}
         </>
       )}
     </View>

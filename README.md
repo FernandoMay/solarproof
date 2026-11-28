@@ -136,14 +136,14 @@ Reproduce the deployment seed flow with the repository scripts and use the evide
 
 ## Partner integrations (honest status)
 
-| Partner | Track prize | Code status | Requires |
-|---|---|---|---|
-| Supabase | $100 credits | Client + schema + sync helpers written | Supabase project URL/key + schema applied |
-| Firecrawl | $1,197 | REST API call implemented | Firecrawl API key |
-| ElevenLabs | $897 | REST API call implemented | ElevenLabs API key |
-| Pollar | $500 | **Placeholder only** — not integrated | Full Pollar SDK integration (not done) |
+| Partner | Track prize | Code status | Requires | Tested |
+|---|---|---|---|---|
+| Supabase | $100 credits | Client + schema + sync helpers | Supabase project URL/key + schema applied | ✅ Connection + upsert + read verified |
+| Firecrawl | $1,197 | REST API call (search) | Firecrawl API key | ✅ API 200, solar data returned for Lima |
+| ElevenLabs | $897 | REST API call (TTS) | ElevenLabs API key | ✅ API 200, 10KB audio generated |
+| Pollar | $500 | Client init + health check | Pollar API key | ⚠️ Client initializes, health check returns 403 (origin restriction on native). Full payment flow requires Pollar account setup + auth. **Not fully E2E tested.** |
 
-**Pollar is NOT presented as a functional integration.** The toggle was removed from the UI. Do not claim this track unless fully implemented.
+**Pollar status:** Client initializes with API key. Health check returns 403 (origin not allowed for native mobile). Full payment flow requires Pollar account authentication + wallet creation. Web app has PollarProvider + SendModal integration. **Claim this track only if full payment flow is demonstrated.**
 
 ## Migration from NikoSun Stellar
 
