@@ -25,20 +25,16 @@ export async function fetchSolarIrradiance(location: string): Promise<SolarDataR
   }
 
   try {
-    // Use Firecrawl to scrape solar irradiance data from a public source
-    // NASA POWER API is a good source for solar irradiance data
-    const searchQuery = encodeURIComponent(`solar irradiance ${location} kWh m2 year`);
-    const url = `https://api.firecrawl.dev/v1/scrape`;
-
-    const response = await fetch(url, {
+    // Use Firecrawl search to find solar irradiance data for the location
+    const response = await fetch("https://api.firecrawl.dev/v1/search", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         "Authorization": `Bearer ${FIRECRAWL_API_KEY}`,
       },
       body: JSON.stringify({
-        url: `https://power.larc.nasa.gov/data-access-viewer/?parameters=ALLSKY_SFC_SW_DWN&community=RE&longitude=0&latitude=0&user=anonymous&output=HTML&start=2023&end=2023`,
-        formats: ["markdown"],
+        query: `solar irradiance ${location} kWh m2 year annual`,
+        limit: 3,
       }),
     });
 
@@ -48,16 +44,22 @@ export async function fetchSolarIrradiance(location: string): Promise<SolarDataR
     }
 
     const data = await response.json();
-    // Extract irradiance data from the scraped content
-    // This is a simplified extraction - in production, use Firecrawl's structured extraction
-    const content = data?.data?.markdown || "";
-    const irradianceMatch = content.match(/(\d+\.?\d*)\s*kWh\/m/i);
-    if (irradianceMatch) {
-      result.annualIrradiance = irradianceMatch[1];
+    const results = data?.data || [];
+    
+    if (results.length > 0) {
+      // Extract irradiance value from search results
+      const snippet = results[0]?.description || results[0]?.markdown || "";
+      const irradianceMatch = snippet.match(/(\d+\.?\d*)\s*kWh/i);
+      if (irradianceMatch) {
+        result.annualIrradiance = irradianceMatch[1] + " kWh/m²/year";
+      } else {
+        result.annualIrradiance = "Data found (see source)";
+      }
+      result.source = results[0]?.url || "Firecrawl Search";
     } else {
-      result.annualIrradiance = "Data available (see source)";
+      result.annualIrradiance = "No data found";
+      result.source = "Firecrawl Search";
     }
-    result.source = "NASA POWER (via Firecrawl)";
   } catch (e) {
     result.error = e instanceof Error ? e.message : String(e);
   }
@@ -66,3 +68,4 @@ export async function fetchSolarIrradiance(location: string): Promise<SolarDataR
 }
 
 export const isFirecrawlEnabled = (): boolean => FIRECRAWL_API_KEY.length > 0;
+

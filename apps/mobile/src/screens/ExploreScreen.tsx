@@ -18,6 +18,39 @@ export function ExploreScreen({ onOpenProject, onOpenAbout }: { onOpenProject: (
     try {
       const cached = await cacheGet<Array<ProjectAccount & { publicKey: string }>>("projects");
       if (cached) setState({ kind: "ok", items: cached });
+      try {
+        const { fetchProjectsFromSupabase, isSupabaseEnabled } = await import("../lib/supabase");
+        if (isSupabaseEnabled()) {
+          const sbProjects = await fetchProjectsFromSupabase();
+          if (sbProjects.length > 0) {
+            // Convert Supabase format to ProjectAccount format
+            const items = sbProjects.map((sp) => ({
+              publicKey: sp.project_pda,
+              projectId: BigInt(0),
+              creator: sp.creator,
+              name: sp.name,
+              descriptionUri: "",
+              locationLabel: sp.location_label || "",
+              capacityKw: sp.capacity_kw ? BigInt(sp.capacity_kw) : null,
+              energyKwhDeclared: sp.energy_kwh_declared ? BigInt(sp.energy_kwh_declared) : null,
+              status: (sp.status || "active") as any,
+              createdAt: BigInt(0),
+              updatedAt: BigInt(0),
+              evidenceCount: sp.evidence_count,
+              network: "devnet" as any,
+              totalSupply: BigInt(sp.total_supply || "0"),
+              minted: BigInt(sp.minted || "0"),
+              minPurchase: BigInt(0),
+              priceLamports: BigInt(sp.price_lamports || "0"),
+              salesBalance: BigInt(0),
+              totalRevenue: BigInt(0),
+            }));
+            setState({ kind: "ok", items: items as any });
+            cacheSet("projects", items as any, 30_000);
+            return;
+          }
+        }
+      } catch { /* fall through to on-chain */ }
       const [items, cfg] = await Promise.all([loadProjects(), loadConfig().catch(() => null)]);
       setPaused(cfg?.paused ?? false);
       setState({ kind: "ok", items });
