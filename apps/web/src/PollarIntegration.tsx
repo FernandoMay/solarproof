@@ -13,7 +13,7 @@ type Props = {
   recipient: string;
 };
 
-type PaymentPhase = "idle" | "creating_wallet" | "sending" | "confirmed" | "pending" | "failed";
+type PaymentPhase = "idle" | "sending" | "confirmed" | "pending" | "failed";
 
 export function PollarPaymentSection({ projectPda, projectName, recipient }: Props) {
   if (!POLLAR_API_KEY) {
@@ -37,7 +37,6 @@ function PollarPaymentForm({ projectPda, projectName, recipient }: Props) {
   const {
     isAuthenticated,
     wallets,
-    createWallet,
     openLoginModal,
     sendPayment,
     configStatus,
@@ -51,33 +50,14 @@ function PollarPaymentForm({ projectPda, projectName, recipient }: Props) {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
-  async function provisionWallet() {
-    if (!isAuthenticated) {
-      openLoginModal();
-      return;
-    }
-    if (solanaWallet) return;
-
-    setPhase("creating_wallet");
-    setError("");
-    setMessage("");
-    try {
-      const wallet = await createWallet();
-      setMessage(`Wallet Pollar creada: ${wallet.address}`);
-      setPhase("idle");
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : String(cause));
-      setPhase("failed");
-    }
-  }
-
   async function pay() {
     if (!isAuthenticated) {
       openLoginModal();
       return;
     }
     if (!solanaWallet) {
-      await provisionWallet();
+      setError("Usa el menú de WalletButton para crear la wallet Solana antes de pagar.");
+      setPhase("failed");
       return;
     }
 
@@ -122,7 +102,7 @@ function PollarPaymentForm({ projectPda, projectName, recipient }: Props) {
     }
   }
 
-  const busy = phase === "creating_wallet" || phase === "sending";
+  const busy = phase === "sending";
 
   return (
     <section style={{ marginTop: 12 }}>
@@ -157,10 +137,7 @@ function PollarPaymentForm({ projectPda, projectName, recipient }: Props) {
 
       {isAuthenticated && !solanaWallet && (
         <div className="notice">
-          <span className="small">Sesión Pollar activa, pero aún no hay wallet Solana.</span>
-          <button className="btn" disabled={busy || configStatus !== "ready"} onClick={() => void provisionWallet()}>
-            {phase === "creating_wallet" ? "Creando wallet…" : "Crear wallet Solana"}
-          </button>
+          <span className="small">Sesión Pollar activa, pero aún no hay wallet Solana. Abre el menú de WalletButton y selecciona Create wallet; Pollar aplicará la política de custodia de la aplicación.</span>
         </div>
       )}
 
@@ -179,7 +156,7 @@ function PollarPaymentForm({ projectPda, projectName, recipient }: Props) {
             disabled={busy}
           />
           <button className="btn" style={{ width: "100%", marginTop: 8 }} disabled={busy || configStatus !== "ready"} onClick={() => void pay()}>
-            {phase === "sending" ? "Firmando y enviando…" : phase === "creating_wallet" ? "Creando wallet…" : "Enviar USDC con Pollar"}
+            {phase === "sending" ? "Firmando y enviando…" : "Enviar USDC con Pollar"}
           </button>
         </>
       )}
