@@ -47,8 +47,8 @@ export function AboutScreen({ onBack }: { onBack: () => void }) {
 
       <SectionHeader title="Partners y ecosistema" />
       <View style={s.logoRow}>
-        <Image source={require("../assets/solana-mobile-logo.jpg")} style={s.logo} resizeMode="contain" />
-        <Image source={require("../assets/dev3pack-logo.jpg")} style={s.logo} resizeMode="contain" />
+        <Image source={require("../../assets/solana-mobile-logo.jpg")} style={s.logo} resizeMode="contain" />
+        <Image source={require("../../assets/dev3pack-logo.jpg")} style={s.logo} resizeMode="contain" />
       </View>
       <Text style={s.p}>Construido para Solana Mobile y Dev3pack Hackathon. Powered by Solana + Anchor.</Text>
     </View>
