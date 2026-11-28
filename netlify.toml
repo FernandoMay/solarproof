@@ -1,6 +1,6 @@
 [build]
   base = "."
-  command = "npm install && npm run build -w @solarproof/web"
+  command = "npm install && npm run build -w @solarproof/protocol -w @solarproof/evidence -w @solarproof/solana && npm run build -w @solarproof/web"
   publish = "apps/web/dist"
 
 [build.environment]
@@ -17,3 +17,5 @@
   VITE_SOLARPROOF_PROGRAM_ID = "BbuLUjYJTKv6QVxxaG4cCQhbiZR1DqBgYGk4RCtH22Tu"
   VITE_SUPABASE_URL = "https://oontohdifvrolxkofaeo.supabase.co"
   VITE_SUPABASE_ANON_KEY = "sb_publishable_A74SJJzBx6sHxSU4dDV-Ew_DuD6488t"
+  VITE_FIRECRAWL_API_KEY = "fc-02ced62846354c4eb1eb581786d8ca7a"
+  VITE_ELEVENLABS_API_KEY = "sk_54d012b2398c1c352cc20ea2bb63430b9202a702bad55561"
