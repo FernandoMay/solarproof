@@ -1,21 +1,22 @@
 # SolarProof On-chain Protocol Specification
 
-**Target:** Solana program written in Rust with Anchor. Exact Anchor / Solana crate versions must be selected after checking current official compatibility guidance.
+**Target:** Solana program written in Rust with Anchor.
 
 ## 1. Design principles
 
 - PDA-scoped accounts with deterministic seeds.
 - Explicit authority checks on every mutation.
-- Checked arithmetic for all numeric operations.
+- Checked arithmetic for financial and bounded numeric operations.
 - Bounded strings and vectors.
 - No PII or raw evidence documents on-chain.
 - Events for observability; accounts remain the state source of truth.
-- Devnet demo only; no financial promises or real-money participation in MVP.
+- Devnet demo only; no financial promises or real-money participation.
 
-## 2. Proposed accounts
+## 2. Accounts
 
 ### `ProtocolConfig`
 Seeds: `[b"config"]`
+
 Fields:
 - `admin: Pubkey`
 - `paused: bool`
@@ -25,150 +26,142 @@ Fields:
 
 ### `Project`
 Seeds: `[b"project", project_id_le_bytes]`
-Fields:
-- `project_id: u64`
-- `creator: Pubkey`
-- `name: String` (bounded)
-- `description_uri: String` (bounded)
-- `location_label: String` (bounded; no precise personal address)
-- `capacity_kw: Option<u64>`
-- `energy_kwh_declared: Option<u64>`
-- `status: ProjectStatus`
-- `created_at: i64`
-- `updated_at: i64`
-- `evidence_count: u32`
-- `bump: u8`
 
-`ProjectStatus`: `Draft`, `Active`, `Paused`, `Archived`.
+Financial fields:
+- `total_supply`
+- `minted`
+- `min_purchase`
+- `price_lamports`
+- `sales_balance`
+- `total_revenue`
+- `reward_per_token`
+
+Energy fields are creator-declared and are not independent measurements.
+
+### `Participation`
+Seeds: `[b"participation", project_pubkey, holder_pubkey]`
+
+Tracks holder balance and reward accounting:
+- `token_balance`
+- `reward_checkpoint`
+- `pending_claim`
+- `total_claimed`
 
 ### `Evidence`
 Seeds: `[b"evidence", project_pubkey, evidence_id_le_bytes]`
-Fields:
-- `project: Pubkey`
-- `evidence_id: u64`
-- `submitter: Pubkey`
-- `sha256: [u8; 32]`
-- `uri: String` (bounded pointer; never embed secret URL credentials)
-- `evidence_type: EvidenceType`
-- `issuer_label: String` (bounded)
-- `issued_at: i64`
-- `committed_at: i64`
-- `version: u32`
-- `supersedes: Option<Pubkey>`
-- `status: EvidenceStatus`
-- `bump: u8`
 
-`EvidenceType`: `InstallationReport`, `GenerationReport`, `MaintenanceReport`, `OwnershipDocument`, `Other`.
-`EvidenceStatus`: `Committed`, `Superseded`, `Revoked`.
+Stores the exact SHA-256 digest and bounded URI/metadata pointer. Raw evidence documents are never stored on-chain.
 
-### Optional `Attestation`
-Do not implement unless time permits and an actual attestor model is defined.
-Fields should identify attestor pubkey, evidence pubkey, attestation type, result, timestamp, and revocation state. An attestation records an attestor's statement; it is not an oracle of truth by itself.
+## 3. Core instructions
 
-## 3. Instructions
+### Evidence
+- `initialize`
+- `create_project`
+- `update_project`
+- `commit_evidence`
+- `revoke_evidence`
+- `set_paused`
 
-### `initialize(admin)`
-- One-time config initialization.
-- Admin signs.
-- Reject if config already initialized.
+### Energy
+- `update_energy` — creator-authorized, additive update of the declared energy metric. This is an attested/declarative field, not independent telemetry.
 
-### `create_project(project_id, name, description_uri, location_label, capacity_kw)`
+## 4. Financial instructions
+
+The financial layer is implemented and has been exercised end-to-end on Solana Devnet.
+
+### Per-project Vault
+
+Every project has an isolated Vault PDA:
+
+`[b"vault", project_pubkey]`
+
+The signer seeds for Vault-authorized transfers include the same project public key. There is no single global financial Vault.
+
+### `purchase(amount)`
+
+- Buyer signs.
+- Project must be active.
+- `amount >= min_purchase`.
+- `minted + amount <= total_supply`.
+- Buyer transfers `amount * price_lamports` to the project's Vault.
+- `Participation` is created/updated.
+- Reward state is settled against the holder's pre-purchase balance.
+- `minted` and `sales_balance` are updated.
+
+### `deposit_revenue(amount, energy_delta)`
+
 - Creator signs.
-- Validate lengths and numeric bounds.
-- Create Project PDA.
-- Initialize status `Draft` or `Active` according to product decision.
-- Emit `ProjectCreated`.
+- Project must be active and have minted participation.
+- Creator transfers SOL to the project's Vault.
+- Revenue is added to `total_revenue`.
+- Reward-per-token accounting is updated using PRECISION = 1e18.
+- `energy_delta` updates the creator-declared energy metric.
 
-### `update_project(fields...)`
-- Project creator or explicitly authorized admin signs.
-- Validate all fields.
-- Preserve immutable project identity.
-- Emit `ProjectUpdated`.
+### `claim_revenue() -> u64`
 
-### `commit_evidence(evidence_id, sha256, uri, evidence_type, issuer_label, issued_at, version, supersedes)`
-- Project creator or designated evidence submitter signs.
-- Project must exist and be in a mutable status.
-- URI and labels bounded.
-- Digest exactly 32 bytes.
-- Version monotonic for a given evidence lineage.
-- Emit `EvidenceCommitted`.
+- Holder signs.
+- Claimable amount is calculated from the holder's token balance and reward checkpoint plus pending claim.
+- The project's Vault pays the holder.
+- Checkpoint/pending state is updated and `total_claimed` increases.
+- A late buyer cannot claim revenue deposited before that purchase.
 
-### `revoke_evidence(reason_code)`
-- Authorized project creator or admin signs, according to governance policy.
-- Preserve record; never erase history.
-- Emit `EvidenceRevoked`.
+### `withdraw_sales(amount)`
 
-### `get_project` / `get_evidence`
-Solana account reads are generally performed via RPC rather than custom read-only program instructions. Client derives PDAs and decodes accounts.
+- Creator signs.
+- `sales_balance >= amount`.
+- The project's Vault pays the creator.
+- `sales_balance` is reduced by the withdrawn amount.
 
-### `set_paused(paused)`
-- Admin only.
-- Emergency control.
-- Document what operations remain available while paused.
+### Devnet E2E reference
 
-## 4. Financial instructions (ported from NikoSun Stellar, adapted for Solana)
+Project 10 was exercised with:
 
-The source Stellar contract supports `purchase_tokens`, `deposit_revenue`, `claim_revenue`, and `withdraw_sales`. These have been ported to Solana with the following adaptations:
+- Purchase: 5 tokens at 0.01 SOL each.
+- Revenue deposit: 0.10 SOL.
+- Holder claim: 0.10 SOL.
+- Creator withdrawal: 0.025 SOL.
+- Final minted: 5 / 1000.
+- Final `sales_balance`: 25,000,000 lamports.
+- Final `total_revenue`: 150,000,000 lamports.
+- Holder `token_balance`: 5.
+- Holder `pending_claim`: 0.
+- Holder `total_claimed`: 100,000,000 lamports.
+- Final project Vault: 25,000,000 lamports.
 
-- Native SOL (lamports) instead of XLM/Soroban token.
-- Per-project vault PDA (seeds: `[b"vault", project_pubkey]`) for fund isolation.
-- Per-holder `Participation` account (seeds: `[b"participation", project, holder]`) for reward tracking.
-- Reward-per-token accounting with 1e18 precision, ported from Stellar.
-- Late-buyer protection: a buyer who purchases after a revenue deposit cannot claim a share of that earlier deposit.
+The previous global Vault held 0 SOL before the per-project Vault migration, so no funds were migrated.
 
-### Instructions
-
-#### `purchase(amount: u64)`
-- Buyer signs. Project must be Active. Amount >= min_purchase. minted + amount <= total_supply.
-- Transfers SOL: buyer -> vault. Creates/updates Participation. Settles rewards at old balance. Updates project.minted, sales_balance, total_revenue.
-
-#### `deposit_revenue(amount: u64, energy_delta: u64)`
-- Creator signs. Project active. amount > 0. minted > 0.
-- Transfers SOL: creator -> vault. reward_increase = amount * PRECISION / minted. reward_per_token += reward_increase. total_revenue += amount. energy_kwh_declared += energy_delta.
-
-#### `claim_revenue() -> u64`
-- Holder signs. Participation must exist and match holder.
-- accrued = balance * (reward_per_token - checkpoint) / PRECISION + pending_claim.
-- If earned == 0, returns 0. Otherwise transfers SOL: vault -> holder. Updates checkpoint, clears pending_claim, increments total_claimed.
-
-#### `withdraw_sales(amount: u64)`
-- Creator signs. amount > 0. sales_balance >= amount.
-- sales_balance -= amount. Transfers SOL: vault -> creator.
-
-#### `update_energy(energy_delta: u64)`
-- Creator signs. Project active.
-- energy_kwh_declared += energy_delta (saturating).
-
-### Vault isolation
-Each project has its own vault PDA. Funds from different projects are never mixed. This prevents cross-project insolvency.
-
-### Future design considerations (not yet implemented)
-If financial functionality is later expanded, design a separate protocol version with:
-- SPL Token / Token-2022 compatibility decision.
-- Mint authority and supply policy.
-- Vault PDA and token-account ownership constraints.
-- Escrow / distribution accounting model.
-- Snapshot semantics for transfers and reward entitlement.
-- Claim replay protection and per-holder accounting.
-- Fee, rounding, dust, and insolvency handling.
-- Pause, upgrade, and authority rotation policy.
-- Independent security review and legal review.
-
-## 5. Events
-
-- `ProjectCreated { project, project_id, creator }`
-- `ProjectUpdated { project, updater }`
-- `EvidenceCommitted { project, evidence, evidence_id, digest, submitter, version }`
-- `EvidenceRevoked { project, evidence, actor, reason_code }`
-
-## 6. Security invariants
+## 5. Security invariants
 
 - A project PDA can only be mutated by an authorized signer.
+- Every financial account is bound to exactly one project.
+- Vault PDA seeds include the project public key.
 - Evidence PDA is bound to exactly one project.
-- No duplicate evidence PDA / ID.
 - Digest is exactly 32 bytes.
 - Version numbers cannot silently roll back.
-- Revoked / superseded evidence remains inspectable.
-- Every account is checked for expected owner, PDA seeds, and relationship.
-- Arithmetic uses checked operations.
-- Program pause blocks all specified mutation instructions.
+- Revoked/superseded evidence remains inspectable.
+- Account owner, PDA seeds, and project relationships are checked.
+- Financial arithmetic uses bounded/checked operations.
+- Late buyers cannot receive earlier revenue deposits.
+- Project A funds are held in Project A's Vault and cannot be consumed through Project B's Vault address.
+- Program pause/upgrade authority policy is documented separately.
+
+## 6. Events
+
+- `ProjectCreated`
+- `ProjectUpdated`
+- `EvidenceCommitted`
+- `EvidenceRevoked`
+
+Financial events should be treated as transaction-level observability; account state remains authoritative.
+
+## 7. Production limitations
+
+The current implementation is a Devnet demonstration. Before production/mainnet use, independently review:
+
+- Financial accounting and rounding/dust behavior.
+- SPL Token / Token-2022 compatibility if required.
+- Transfer semantics if participation becomes transferable.
+- Fee and insolvency policy.
+- Pause/upgrade/authority rotation.
+- Independent security review.
+- Legal/regulatory treatment of any financial product.
