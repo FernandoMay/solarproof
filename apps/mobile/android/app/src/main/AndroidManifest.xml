@@ -26,7 +26,6 @@
         <category android:name="android.intent.category.DEFAULT"/>
         <category android:name="android.intent.category.BROWSABLE"/>
         <data android:scheme="nikosun-solarproof"/>
-        <data android:scheme="exp+nikosun-solarproof"/>
       </intent-filter>
     </activity>
   </application>
