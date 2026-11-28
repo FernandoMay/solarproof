@@ -9,9 +9,9 @@ export async function generateProjectNarration(project: {
   energyKwhDeclared?: number | null;
   evidenceCount: number;
   status: string;
-}): Promise<{ audioUrl: string | null; error?: string }> {
+}): Promise<{ audioBase64: string | null; error?: string }> {
   if (!ELEVENLABS_API_KEY) {
-    return { audioUrl: null, error: "ElevenLabs API key not configured" };
+    return { audioBase64: null, error: "ElevenLabs API key not configured" };
   }
 
   const text = `Este proyecto es ${project.name}, ubicado en ${project.locationLabel || "ubicación no proporcionada"}. ` +
@@ -41,14 +41,15 @@ export async function generateProjectNarration(project: {
     });
 
     if (!response.ok) {
-      return { audioUrl: null, error: `ElevenLabs API error: ${response.status}` };
+      const errData = await response.json().catch(() => ({}));
+      return { audioBase64: null, error: `ElevenLabs API error: ${response.status} - ${JSON.stringify(errData)}` };
     }
 
-    const blob = await response.blob();
-    const url = URL.createObjectURL(blob);
-    return { audioUrl: url };
+    const arrayBuffer = await response.arrayBuffer();
+    const base64 = btoa(String.fromCharCode(...new Uint8Array(arrayBuffer)));
+    return { audioBase64: base64 };
   } catch (e) {
-    return { audioUrl: null, error: e instanceof Error ? e.message : String(e) };
+    return { audioBase64: null, error: e instanceof Error ? e.message : String(e) };
   }
 }
 

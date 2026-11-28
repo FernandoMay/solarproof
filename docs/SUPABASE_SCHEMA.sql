@@ -72,3 +72,13 @@ CREATE POLICY "Allow insert projects" ON projects FOR INSERT WITH CHECK (true);
 CREATE POLICY "Allow update projects" ON projects FOR UPDATE USING (true);
 CREATE POLICY "Allow insert evidence" ON evidence FOR INSERT WITH CHECK (true);
 CREATE POLICY "Allow insert activity" ON activity FOR INSERT WITH CHECK (true);
+
+-- Fix RLS for anonymous access (run this in Supabase SQL Editor)
+DROP POLICY IF EXISTS "Allow insert projects" ON projects;
+DROP POLICY IF EXISTS "Allow update projects" ON projects;
+DROP POLICY IF EXISTS "Allow insert evidence" ON evidence;
+DROP POLICY IF EXISTS "Allow insert activity" ON activity;
+CREATE POLICY "Allow insert projects" ON projects FOR INSERT WITH CHECK (true);
+CREATE POLICY "Allow update projects" ON projects FOR UPDATE USING (true);
+CREATE POLICY "Allow insert evidence" ON evidence FOR INSERT WITH CHECK (true);
+CREATE POLICY "Allow insert activity" ON activity FOR INSERT WITH CHECK (true);
