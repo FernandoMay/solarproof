@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import { Badge, Btn, Card, KV, Notice, C, SectionHeader } from "../components/ui";
+import { fetchSolarIrradiance, isFirecrawlEnabled } from "../lib/firecrawl";
+import { generateProjectNarration, isElevenLabsEnabled } from "../lib/elevenlabs";
 import { loadProject, loadEvidenceForProject } from "../lib/chain";
 import type { ProjectAccount, EvidenceAccount } from "@solarproof/solana";
 
@@ -9,6 +11,11 @@ type State = { kind: "loading" } | { kind: "ok"; p: ProjectAccount & { publicKey
 export function ProjectScreen({ projectKey, onBack, onOpenEvidence, onSubmit, onBuy, onCreator }:
   { projectKey: string; onBack: () => void; onOpenEvidence: (project: string, evidenceId: bigint) => void; onSubmit: (project: string, projectId: bigint) => void; onBuy: (project: string, projectId: bigint) => void; onCreator: (project: string, projectId: bigint) => void }) {
   const [state, setState] = useState<State>({ kind: "loading" });
+  const [error, setError] = useState<string | null>(null);
+  const [solarData, setSolarData] = useState<any>(null);
+  const [narrationUrl, setNarrationUrl] = useState<string | null>(null);
+  const [loadingSolar, setLoadingSolar] = useState(false);
+  const [loadingNarration, setLoadingNarration] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -82,6 +89,53 @@ export function ProjectScreen({ projectKey, onBack, onOpenEvidence, onSubmit, on
               </Card>
             </TouchableOpacity>
           ))}
+
+          <SectionHeader title="Integraciones de partners" />
+
+          {isFirecrawlEnabled() && (
+            <Btn label={loadingSolar ? "Consultando Firecrawl…" : "🔍 Verificar con datos externos (Firecrawl)"} ghost
+              disabled={loadingSolar} onPress={async () => {
+                if (!state.p.locationLabel) return;
+                setLoadingSolar(true);
+                try {
+                  const data = await fetchSolarIrradiance(state.p.locationLabel);
+                  setSolarData(data);
+                } finally { setLoadingSolar(false); }
+              }} />
+          )}
+          {solarData && (
+            <Card>
+              <Text style={s.finHeader}>Datos externos (Firecrawl)</Text>
+              <KV k="Ubicación" v={solarData.location} />
+              <KV k="Irradiancia anual" v={solarData.annualIrradiance ? `${solarData.annualIrradiance} kWh/m²` : "No disponible"} />
+              <KV k="Fuente" v={solarData.source} />
+              {solarData.error && <Text style={s.muted}>{solarData.error}</Text>}
+              <Text style={s.mutedSmall}>Datos externos — no son verificación independiente.</Text>
+            </Card>
+          )}
+
+          {isElevenLabsEnabled() && (
+            <Btn label={loadingNarration ? "Generando voz…" : "🔊 Escuchar explicación (ElevenLabs)"} ghost
+              disabled={loadingNarration} onPress={async () => {
+                if (!state.p) return;
+                setLoadingNarration(true);
+                try {
+                  const res = await generateProjectNarration({
+                    name: state.p.name,
+                    locationLabel: state.p.locationLabel || undefined,
+                    capacityKw: state.p.capacityKw ? Number(state.p.capacityKw) : null,
+                    energyKwhDeclared: state.p.energyKwhDeclared ? Number(state.p.energyKwhDeclared) : null,
+                    evidenceCount: state.p.evidenceCount,
+                    status: state.p.status,
+                  });
+                  if (res.audioUrl) setNarrationUrl(res.audioUrl);
+                  else setError(res.error || "Error generando narración");
+                } finally { setLoadingNarration(false); }
+              }} />
+          )}
+          {narrationUrl && (
+            <Notice success>Narración generada. Reproduce el audio en el navegador o guarda el archivo.</Notice>
+          )}
         </>
       )}
     </View>
@@ -100,5 +154,6 @@ const s = StyleSheet.create({
   mono: { color: C.muted, fontSize: 11, fontFamily: "JetBrainsMono_400Regular", marginTop: 4 },
   viewLink: { color: C.primary, fontSize: 12, fontWeight: "600", fontFamily: "HankenGrotesk_600SemiBold", marginTop: 6, textAlign: "right" },
   muted: { color: C.muted, fontSize: 13, fontFamily: "HankenGrotesk_400Regular", marginTop: 8 },
+  mutedSmall: { color: C.mutedLight, fontSize: 10, fontFamily: "HankenGrotesk_400Regular", marginTop: 2 },
   finHeader: { color: C.text, fontSize: 14, fontWeight: "700", fontFamily: "SpaceGrotesk_700Bold", marginTop: 8, marginBottom: 4 },
 });

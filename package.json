@@ -3,10 +3,17 @@
   "version": "0.1.0",
   "private": true,
   "license": "Apache-2.0",
-  "workspaces": ["packages/*", "apps/*"],
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
   "scripts": {
     "build": "npm run build -w @solarproof/protocol -w @solarproof/evidence -w @solarproof/solana",
     "test": "npm test -w @solarproof/protocol -w @solarproof/evidence -w @solarproof/solana",
     "typecheck": "npm run typecheck --workspaces --if-present"
+  },
+  "dependencies": {
+    "@pollar/core": "^0.12.0",
+    "@pollar/react": "^0.12.0"
   }
 }

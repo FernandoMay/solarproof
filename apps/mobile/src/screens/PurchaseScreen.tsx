@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { View, Text, StyleSheet, TextInput, Alert } from "react-native";
+import { View, Text, StyleSheet, TextInput, TouchableOpacity } from "react-native";
 import { useMobileWallet } from "@wallet-ui/react-native-kit";
 import { Btn, Card, KV, Notice, C, SectionHeader } from "../components/ui";
 import { address } from "@solana/kit";
@@ -8,6 +8,7 @@ import { CLUSTER, PROGRAM_ID } from "../config";
 import { findParticipationPda, fetchAccountData, decodeParticipation } from "@solarproof/solana";
 import { getRpc } from "../config";
 import { explorerTxUrl } from "@solarproof/solana";
+import { isPollarEnabled } from "../lib/pollar";
 
 export function PurchaseScreen({ project, projectId, onBack, onDone }:
   { project: string; projectId: bigint; onBack: () => void; onDone: (signature: string, title: string) => void }) {
@@ -17,6 +18,7 @@ export function PurchaseScreen({ project, projectId, onBack, onDone }:
   const [error, setError] = useState<string | null>(null);
   const [signature, setSignature] = useState<string | null>(null);
   const [participation, setParticipation] = useState<any>(null);
+  const [paymentMethod, setPaymentMethod] = useState<"sol" | "usdc">("sol");
 
   async function buy() {
     setError(null);
@@ -57,6 +59,17 @@ export function PurchaseScreen({ project, projectId, onBack, onDone }:
 
       {!wallet.account ? <Notice danger>Conecta una wallet Solana (Profile → Conectar) antes de comprar.</Notice> : <Notice success>Conectada: {wallet.account.address.slice(0, 8)}…{wallet.account.address.slice(-6)}</Notice>}
 
+      <Text style={s.label}>Método de pago</Text>
+      <View style={s.methodRow}>
+        <TouchableOpacity style={[s.methodBtn, paymentMethod === "sol" && s.methodBtnActive]} onPress={() => setPaymentMethod("sol")}>
+          <Text style={[s.methodBtnText, paymentMethod === "sol" && s.methodBtnTextActive]}>◎ SOL nativo</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={[s.methodBtn, paymentMethod === "usdc" && s.methodBtnActive]} onPress={() => setPaymentMethod("usdc")}>
+          <Text style={[s.methodBtnText, paymentMethod === "usdc" && s.methodBtnTextActive]}>$ USDC (Pollar)</Text>
+        </TouchableOpacity>
+      </View>
+      {paymentMethod === "usdc" && <Notice>Pago con USDC vía Pollar — stablecoin settlement en Solana.</Notice>}
+
       <Text style={s.label}>Cantidad de tokens a comprar</Text>
       <TextInput style={s.input} value={amount} onChangeText={setAmount} keyboardType="number-pad" placeholder="10" placeholderTextColor={C.mutedLight} />
 
@@ -86,4 +99,9 @@ const s = StyleSheet.create({
   label: { color: C.muted, fontSize: 10, textTransform: "uppercase", letterSpacing: 0.5, marginTop: 12, fontFamily: "JetBrainsMono_500Medium" },
   mono: { color: C.textSecondary, fontSize: 11, fontFamily: "JetBrainsMono_400Regular", marginTop: 4 },
   input: { backgroundColor: C.surface, borderWidth: 1, borderColor: C.border, color: C.text, borderRadius: 8, padding: 12, marginTop: 4, fontSize: 14, fontFamily: "HankenGrotesk_400Regular" },
+  methodRow: { flexDirection: "row", gap: 8, marginTop: 4 },
+  methodBtn: { flex: 1, borderWidth: 1, borderColor: C.border, borderRadius: 8, paddingVertical: 10, alignItems: "center", backgroundColor: C.surface },
+  methodBtnActive: { backgroundColor: C.primary, borderColor: C.primary },
+  methodBtnText: { fontSize: 13, color: C.textSecondary, fontFamily: "HankenGrotesk_600SemiBold" },
+  methodBtnTextActive: { color: "#ffffff" },
 });

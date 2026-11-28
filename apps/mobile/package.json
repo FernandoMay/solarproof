@@ -20,6 +20,7 @@
     "@solarproof/evidence": "*",
     "@solarproof/protocol": "*",
     "@solarproof/solana": "*",
+    "@supabase/supabase-js": "^2.119.2",
     "@wallet-ui/react-native-kit": "4.4.1",
     "expo": "58.0.26",
     "expo-crypto": "58.0.8",
