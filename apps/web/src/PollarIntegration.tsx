@@ -155,7 +155,7 @@ function PollarPaymentForm({ projectPda, projectName, recipient }: Props) {
             placeholder="1.00"
             disabled={busy}
           />
-          <button className="btn" style={{ width: "100%", marginTop: 8 }} disabled={busy || configStatus !== "ready"} onClick={() => void pay()}>
+          <button className="btn" style={{ width: "100%", marginTop: 8 }} disabled={busy || phase === "pending" || configStatus !== "ready"} onClick={() => void pay()}>
             {phase === "sending" ? "Firmando y enviando…" : "Enviar USDC con Pollar"}
           </button>
         </>
