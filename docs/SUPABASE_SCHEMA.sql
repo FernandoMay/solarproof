@@ -67,3 +67,8 @@ CREATE POLICY "Users read own activity" ON activity FOR SELECT USING (true);
 CREATE POLICY "Users insert own activity" ON activity FOR INSERT WITH CHECK (true);
 EOF
 echo "schema created"
+-- Fix: allow anonymous insert/update for demo (run this if upsert fails with RLS)
+CREATE POLICY "Allow insert projects" ON projects FOR INSERT WITH CHECK (true);
+CREATE POLICY "Allow update projects" ON projects FOR UPDATE USING (true);
+CREATE POLICY "Allow insert evidence" ON evidence FOR INSERT WITH CHECK (true);
+CREATE POLICY "Allow insert activity" ON activity FOR INSERT WITH CHECK (true);
