@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Linking, Text, TextInput, View, StyleSheet } from "react-native";
+import { Linking, Text, TextInput, StyleSheet } from "react-native";
 import { WalletButton, usePollar } from "@pollar/react-native";
 import { explorerTxUrl } from "@solarproof/solana";
 import { CLUSTER } from "../config";
@@ -16,29 +16,16 @@ type Props = {
   onDone: (signature: string, title: string) => void;
 };
 
-type Phase = "idle" | "creating" | "sending" | "pending" | "failed";
+type Phase = "idle" | "sending" | "pending" | "failed";
 
 export function PollarMobilePayment({ projectName, projectPda, recipient, onDone }: Props) {
-  const { isAuthenticated, wallets, createWallet, sendPayment } = usePollar();
+  const { isAuthenticated, wallets, sendPayment, configStatus, configError, retryConfig } = usePollar();
   const solanaWallet = wallets.find((wallet) => wallet.chain === "SOLANA");
   const [amount, setAmount] = useState("1.00");
   const [phase, setPhase] = useState<Phase>("idle");
   const [hash, setHash] = useState<string | null>(null);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-
-  async function createSolanaWallet() {
-    setPhase("creating");
-    setError("");
-    try {
-      const wallet = await createWallet();
-      setMessage(`Pollar wallet creada: ${wallet.address}`);
-      setPhase("idle");
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : String(cause));
-      setPhase("failed");
-    }
-  }
 
   async function pay() {
     if (!solanaWallet) {
@@ -84,7 +71,7 @@ export function PollarMobilePayment({ projectName, projectPda, recipient, onDone
     }
   }
 
-  const busy = phase === "creating" || phase === "sending";
+  const busy = phase === "sending";
 
   return (
     <Card>
@@ -95,10 +82,14 @@ export function PollarMobilePayment({ projectName, projectPda, recipient, onDone
       <Text style={styles.meta}>Project PDA: {projectPda}</Text>
       <Text style={styles.meta}>Devnet · USDC mint: {POLLAR_USDC_MINT}</Text>
 
-      {!isAuthenticated && <Notice>Inicia sesión en Pollar con el botón anterior.</Notice>}
-      {isAuthenticated && !solanaWallet && (
-        <Btn label={phase === "creating" ? "Creando wallet…" : "Crear wallet Solana"} ghost disabled={busy} onPress={() => void createSolanaWallet()} />
+      {configStatus === "error" && (
+        <Notice danger>
+          Pollar no pudo cargar la configuración: {configError || "error desconocido"}
+          <Btn label="Reintentar configuración" ghost onPress={retryConfig} />
+        </Notice>
       )}
+      {!isAuthenticated && <Notice>Inicia sesión en Pollar con el botón anterior.</Notice>}
+      {isAuthenticated && !solanaWallet && <Notice>Sesión activa. Usa el menú de WalletButton para crear la wallet Solana; Pollar respeta la política de custodia configurada por la aplicación.</Notice>}
       {solanaWallet && (
         <>
           <Text style={styles.meta}>Wallet: {solanaWallet.address}</Text>
@@ -112,7 +103,7 @@ export function PollarMobilePayment({ projectName, projectPda, recipient, onDone
             editable={!busy}
             style={styles.input}
           />
-          <Btn label={phase === "sending" ? "Firmando y enviando…" : "Enviar USDC con Pollar"} disabled={busy} onPress={() => void pay()} />
+          <Btn label={phase === "sending" ? "Firmando y enviando…" : "Enviar USDC con Pollar"} disabled={busy || configStatus !== "ready"} onPress={() => void pay()} />
         </>
       )}
 
