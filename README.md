@@ -6,74 +6,105 @@ SolarProof is a new Solana implementation informed by the existing [NikoSun Stel
 
 **Tagline:** Discover. Verify. Participate. Prove.
 
-## Current status (verified in this repo)
+## Current status
 
 | Item | Status | Evidence |
 |---|---|---|
-| Anchor program `solarproof` (ProtocolConfig / Project / Evidence / Participation) | ✅ built + tested | `programs/solarproof/` · 28 tests passing (23 evidence + 5 financial) |
-| Solana Devnet deployment | ✅ deployed | program `BbuLUjYJTKv6QVxxaG4cCQhbiZR1DqBgYGk4RCtH22Tu` |
-| Real Devnet transactions (initialize / create_project / commit_evidence) | ✅ | `evidence/devnet/transactions.md` |
-| SHA-256 evidence commitment | ✅ verified | on-chain digest == `sha256sum` of the artifact; `verifyEvidence` returns `MATCH` |
-| TS packages (`@solarproof/protocol`, `@solarproof/evidence`, `@solarproof/solana`) | ✅ built + 28 tests | `packages/` |
-| Public web dashboard + explorer (`apps/web`) | ✅ builds | `apps/web/dist` |
-| Android app (`apps/mobile`) | ✅ APK built (debug) | `apps/mobile/android/app/build/outputs/apk/debug/app-debug.apk` (sha256 `3b621b…`) |
-| Wallet flow on a real device | ⚠️ not device-tested | code-reviewed + typechecked |
-| Financial participation / distribution on-chain | ❌ deferred | separate protocol design (ADR 0001) |
+| Anchor program `solarproof` | ✅ built + tested | 28 tests passing (23 evidence + 5 financial) |
+| Solana Devnet deployment | ✅ deployed + upgraded | program `BbuLUjYJTKv6QVxxaG4cCQhbiZR1DqBgYGk4RCtH22Tu` |
+| Real Devnet evidence transactions | ✅ | `evidence/devnet/transactions.md` |
+| SHA-256 evidence commitment | ✅ verified | on-chain digest == SHA-256 of artifact; `verifyEvidence` returns `MATCH` |
+| Financial participation/distribution | ✅ Devnet E2E verified | Project 10: purchase → deposit → claim → withdraw |
+| Per-project Vault isolation | ✅ verified | Vault PDA `[b"vault", project_pubkey]`; Project 10 vault isolated |
+| TS packages (`@solarproof/protocol`, `@solarproof/evidence`, `@solarproof/solana`) | ✅ built + tested | 28 package tests |
+| Mobile app | ✅ functional | Explore, Project, Evidence, Verify, Wallet, Purchase, Portfolio, Creator Dashboard, Activity, About, Receipt |
+| Android release APK | ✅ built + signed | 109 MB, ARM64, `apksigner verify` passed |
+| Public web dashboard + explorer | ✅ builds | `apps/web` |
+| Evidence pack | ✅ present | deployment, transactions, account snapshots, test results |
+| Final demo video | 🟡 remaining | Record final ≤3 min capture with MIUI recorder |
 
 ## Product
 
 SolarProof makes solar-project information and its supporting evidence inspectable. A reviewer can see what is claimed, who supplied the evidence, whether the evidence file matches its on-chain commitment, and what a wallet transaction actually did.
 
-**Journey:** Discover project → inspect evidence → verify SHA-256 locally vs on-chain commitment → connect wallet → commit evidence on Devnet → prove on Solana Explorer.
+**Journey:** Discover project → inspect evidence → verify SHA-256 locally vs on-chain commitment → connect wallet → participate → inspect portfolio/activity → prove on Solana Explorer.
 
-### MVP screens (mobile + web)
+### MVP screens
 
-Home / project discovery · project detail · evidence list + detail · verify result · connect wallet / wallet status · submit evidence · transaction receipt · activity history · methodology & disclaimers.
+Home / project discovery · project detail · evidence list + detail · verify result · connect wallet / wallet status · purchase · portfolio · creator dashboard · activity history · transaction receipt · methodology & disclaimers.
+
+### Financial flow
+
+SolarProof's financial layer uses native SOL and a dedicated Vault PDA per project:
+
+1. Holder purchases project participation.
+2. Creator deposits revenue into that project's Vault.
+3. Holder claims accrued revenue according to reward-per-token accounting.
+4. Creator withdraws available sales balance.
+5. Project energy updates are creator-declared metrics, not independent measurements.
+
+The Devnet E2E was executed against **Project 10**:
+
+| State | Result |
+|---|---:|
+| Purchase | 5 tokens @ 0.01 SOL |
+| Revenue deposit | 0.10 SOL |
+| Holder claim | 0.10 SOL |
+| Creator withdrawal | 0.025 SOL |
+| Final minted | 5 / 1000 |
+| Final sales balance | 0.025 SOL |
+| Total revenue | 0.15 SOL |
+| Holder token balance | 5 |
+| Pending claim | 0 |
+| Total claimed | 0.10 SOL |
+| Final project Vault | 0.025 SOL |
+
+The previous global Vault held 0 SOL at migration time, so no fund migration was required.
 
 ### Honesty rules
 
 - Use: "Creator-declared", "Document hash matches on-chain commitment", "Devnet demonstration", "Not independently verified".
 - Never use without evidence: "Verified solar plant", "Audited generation", "Guaranteed returns", "Tokenized ownership", "Investment", "Carbon credits", "Real-time IoT verified".
 - Unknown values are shown as "Not provided", never as 0. Failed RPC / not-found states are explicit.
-- `MATCH` = integrity match only; does not certify factual accuracy, document authenticity, physical installation, or energy production.
+- `MATCH` = integrity match only; it does not certify factual accuracy, document authenticity, physical installation, or energy production.
+- Devnet financial E2E demonstrates protocol behavior; it does not represent real-world investment or guaranteed returns.
 
 ## Architecture
 
 ```
 apps/
-  mobile/        # Android-first Solana Mobile app (Expo + @wallet-ui/react-native-kit)
-  web/           # Public landing / reviewer portal (Vite + React)
+  mobile/        # Android-first Solana Mobile app
+  web/           # Public landing / reviewer portal
 packages/
-  protocol/      # Domain types, seeds, bounds, discriminators, labelled demo distribution
-  evidence/      # SHA-256 exact-byte hashing, verification, URI/MIME/size policy
-  solana/        # PDA derivation, Borsh instruction encoders, account decoders, RPC + Explorer
+  protocol/      # Domain types, financial math, seeds, bounds
+  evidence/      # SHA-256 exact-byte hashing and verification
+  solana/        # PDA derivation, Borsh encoders, account decoders, RPC + Explorer
 programs/
   solarproof/    # Anchor program (Rust)
-services/ (planned)  indexer — convenience only, never source of truth
-evidence/devnet/    # Real Devnet deployment + transactions + snapshots + APK info
-docs/               # Specs, ADR, migration, security, testing, deployment, demo
+evidence/devnet/ # Real Devnet deployment + transactions + snapshots + APK info
+docs/            # Specs, ADR, migration, security, testing, deployment, demo
 ```
 
 ### Trust boundaries
 
-On-chain program state is authoritative for registered projects/evidence commitments. Wallet signatures prove authorization, not physical-world truth. Off-chain files may be inaccurate or fraudulent. Indexer is a convenience layer. UI displays provenance and confidence — it does not turn unknown data into confirmed facts.
+On-chain program state is authoritative for registered projects, participation accounting, and evidence commitments. Wallet signatures prove authorization, not physical-world truth. Off-chain files may be inaccurate or fraudulent. UI displays provenance and confidence — it does not turn unknown data into confirmed facts.
 
-### Protocol (Anchor, Solana Devnet)
+### Protocol
 
 Accounts: `ProtocolConfig`, `Project`, `Evidence`, `Participation`.
-Instructions: `initialize`, `create_project`, `update_project`, `update_energy`, `commit_evidence`, `revoke_evidence`, `set_paused`, `purchase`, `deposit_revenue`, `claim_revenue`, `withdraw_sales`.
-Events: `ProtocolInitialized`, `ProjectCreated`, `ProjectUpdated`, `EvidenceCommitted`, `EvidenceRevoked`, `PausedSet`.
 
-Financial instructions from NikoSun Stellar (`purchase_tokens`, `deposit_revenue`, `claim_revenue`, `withdraw_sales`) are **ported** to Solana with native SOL and per-project vault PDAs. See `docs/PROTOCOL.md §4` and ADR 0001. A clearly-labelled demo distribution calculation exists in `@solarproof/protocol` (`calculateDemoDistribution`) — it is **not** on-chain and not a promise of returns.
+Instructions: `initialize`, `create_project`, `update_project`, `update_energy`, `commit_evidence`, `revoke_evidence`, `set_paused`, `purchase`, `deposit_revenue`, `claim_revenue`, `withdraw_sales`.
+
+Financial Vault seeds: `[b"vault", project_pubkey]`.
 
 ### Solana Mobile
 
-Android-first, `MobileWalletProvider` + `useMobileWallet`, MWA connection, explicit user approval per transaction, cluster/program-ID validation, reconcile-before-retry on timeout, polyfill via `react-native-quick-crypto`.
+Android-first with Mobile Wallet Adapter, explicit user approval per transaction, cluster/program-ID validation, reconcile-before-retry on timeout, and native-device E2E coverage.
 
 ## Build & test
 
 ```bash
-# Anchor program + 23 tests (fresh local validator)
+# Anchor program + 28 tests
 cd programs/solarproof && bash scripts/test-anchor.sh
 
 # TS packages (build + 28 tests)
@@ -85,41 +116,38 @@ npm run build -w @solarproof/web
 # Mobile app typecheck
 cd apps/mobile && npx tsc -p tsconfig.json --noEmit
 
-# Mobile APK (needs JDK 17 + Android SDK)
+# Android release APK
 cd apps/mobile && npx expo prebuild --platform android --clean
-cd apps/mobile/android && ./gradlew assembleDebug
+cd apps/mobile/android && ./gradlew assembleRelease
 ```
 
-CI workflow: `.github/workflows/ci.yml`. The source NikoSun project documented a billing-blocked Actions run; this workflow is added but was not executed in CI during this build — local results are in `evidence/devnet/test-results.txt`.
+CI status is intentionally not used as a completion criterion here; local build/test results and Devnet evidence are the source of the final implementation status.
 
-## Devnet proof (real transactions)
+## Devnet proof
 
 - Program ID: `BbuLUjYJTKv6QVxxaG4cCQhbiZR1DqBgYGk4RCtH22Tu`
 - Upgrade authority: `HHK352gcEYtYD23siG1D6jQfmk8oRuSw93nPW2F5MUGZ`
-- ProtocolConfig PDA: `HgGeC97k68kSqtAeaJxrYazGt2h5dePZS3ochLaoMZQc`
-- Demo project PDA: `CRtnLT9s3JdRdek39RUkuHCcxwgT2HmrpxsjfwNDuDCD`
-- Evidence PDA: `wEHToLBzCu4cWCh1YhfecPQP7Jph7XUFCcT6Jp3cTzB`
-- commit_evidence tx: `YSSRcKBiTKENf2XMBHqh7T8PvZ3kAZRRsms8AZ86DmeZRvGj9ajoiR1d5Gp4StSApRT5HGZr9SR5cYKeosEgTrQ`
-- Explorer: https://explorer.solana.com/address/BbuLUjYJTKv6QVxxaG4cCQhbiZR1DqBgYGk4RCtH22Tu?cluster=devnet
-- Evidence digest (exact bytes): `eefffde37333cad8dcda5671ca067ef54483da858ea380d5155c15ea37e3f7be` — `sha256sum` of `evidence/devnet/samples/solarproof-generation-report.md` matches; `verifyEvidence` returns `MATCH`.
+- Project 10 financial E2E completed successfully on Devnet.
+- Project 10 Vault PDA: `4fEf5ugaea2vd3gLaK57xnvYYr7CNC8oZzhhBpqBuYfC`
+- Previous global Vault: 0 SOL before the migration to per-project Vaults.
+- Evidence digest verification remains recorded in `evidence/devnet/`.
 
-Reproduce: `PROGRAM_ID=… node scripts/devnet-seed.mjs`.
+Reproduce the deployment seed flow with the repository scripts and use the evidence pack for the recorded Devnet transactions and account snapshots.
 
 ## Migration from NikoSun Stellar
 
-See `docs/MIGRATION_FROM_STELLAR.md` and `docs/AUDIT.md`. Summary:
+See `docs/MIGRATION_FROM_STELLAR.md` and `docs/AUDIT.md`.
 
-- Reused: solar project domain model, creator authority concept, purchase/participation accounting *concept* (deferred), deposit/claim math *concept* (deferred), portfolio/dashboard model, design system, public evidence & reconciliation pattern, four legacy projects as demo fixtures only.
-- Reimplemented: Soroban contract → Anchor program; Freighter → Solana Mobile MWA; Next.js web → Android-first app; internal balances → explicit future asset design; Stellar events → Solana program events; historical evidence → new Devnet commitments with their own digest and tx.
-- Legacy Stellar proof (ledger 4,856,253, observed 2026-09-24) is a **separate historical snapshot**, not Solana proof. Stellar balances are never bridged.
+SolarProof does not reuse Stellar balances, claims, deployment addresses, or state. The Stellar project remains historical provenance only.
 
 ## Security & limitations
 
 - Devnet only. No mainnet, no real funds, no real-money investment, no guaranteed yield.
 - No legal ownership, fractional title, investment solicitation, carbon credits, or IoT-verified telemetry claims.
-- `update_energy`-style metric updates are not an independent measurement. Attestation (third-party) is a documented optional follow-up, not implemented.
-- Program is upgradeable by the deployer keypair; authority rotation policy documented in `docs/SECURITY.md`.
+- `update_energy` is a creator-declared metric update; it is not an independent measurement.
 - Evidence URI must be `https`/`ipfs` with no embedded credentials; ≤200 bytes.
+- Program remains upgradeable by the deployer authority; authority rotation policy is documented in `docs/SECURITY.md`.
+- Financial functionality should receive independent security review and legal review before any production/mainnet use.
 
 ## Docs
 
