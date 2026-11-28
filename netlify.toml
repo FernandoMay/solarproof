@@ -1,7 +1,7 @@
 [build]
-  base = "apps/web"
-  command = "npm run build"
-  publish = "dist"
+  base = "."
+  command = "npm install && npm run build -w @solarproof/web"
+  publish = "apps/web/dist"
 
 [build.environment]
   NODE_VERSION = "22"
