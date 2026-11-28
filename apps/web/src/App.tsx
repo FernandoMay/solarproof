@@ -7,6 +7,7 @@ import {
 } from "./lib/chain.js";
 import type { ProjectAccount, EvidenceAccount, ProtocolConfigAccount } from "@solarproof/solana";
 import { PROGRAM_ID, CLUSTER, RPC_URL } from "./config.js";
+import { PollarSection } from "./PollarWrapper.js";
 
 type Tab = "explore" | "evidence" | "proof" | "about";
 
@@ -163,8 +164,10 @@ function ProjectView({ projectKey, onBack, onOpenEvidence }: { projectKey: strin
         <dt>Mín. compra</dt><dd>{p.minPurchase.toString()}</dd>
         <dt>Ventas acum.</dt><dd>{(Number(p.salesBalance) / 1e9).toFixed(4)} SOL</dd>
         <dt>Ingresos totales</dt><dd>{(Number(p.totalRevenue) / 1e9).toFixed(4)} SOL</dd>
-        <dt>Confidence</dt><dd><span className="badge warn">Creator-declared</span></dd>
+      <dt>Confidence</dt><dd><span className="badge warn">Creator-declared</span></dd>
       </dl>
+      <h2>Pagar con Pollar (USDC)</h2>
+      <PollarSection projectPda={p.publicKey} amount="1" />
       {p.descriptionUri && <p className="small muted mono truncate">description: {p.descriptionUri}</p>}
       <div className="notice">Capacity and energy values are <strong>creator-declared</strong>. SolarProof does not independently verify the physical installation or production.</div>
 
