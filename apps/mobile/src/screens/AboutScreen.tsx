@@ -1,5 +1,5 @@
 import React from "react";
-import { View, Text, StyleSheet } from "react-native";
+import { View, Text, StyleSheet, Image } from "react-native";
 import { Btn, Notice, Card, KV, C, SectionHeader } from "../components/ui";
 
 export function AboutScreen({ onBack }: { onBack: () => void }) {
@@ -44,6 +44,13 @@ export function AboutScreen({ onBack }: { onBack: () => void }) {
       <Card>
         <Text style={s.p}>Conecta una wallet MWA compatible. Aprueba cada transacción. Nunca compartas seed phrases. Valida cluster + Program ID antes de firmar. Las transacciones fallidas/desconocidas nunca se reenvían a ciegas.</Text>
       </Card>
+
+      <SectionHeader title="Partners y ecosistema" />
+      <View style={s.logoRow}>
+        <Image source={require("../assets/solana-mobile-logo.jpg")} style={s.logo} resizeMode="contain" />
+        <Image source={require("../assets/dev3pack-logo.jpg")} style={s.logo} resizeMode="contain" />
+      </View>
+      <Text style={s.p}>Construido para Solana Mobile y Dev3pack Hackathon. Powered by Solana + Anchor.</Text>
     </View>
   );
 }
@@ -53,4 +60,6 @@ const s = StyleSheet.create({
   p: { color: C.muted, fontSize: 13, fontFamily: "HankenGrotesk_400Regular", marginTop: 4, lineHeight: 19 },
   bold: { color: C.text, fontWeight: "700", fontFamily: "HankenGrotesk_600SemiBold" },
   mono: { color: C.muted, fontSize: 12, fontFamily: "JetBrainsMono_400Regular", marginTop: 4, lineHeight: 18 },
+  logoRow: { flexDirection: "row", gap: 12, alignItems: "center", justifyContent: "center", marginVertical: 8 },
+  logo: { width: 120, height: 60, borderRadius: 8 },
 });
