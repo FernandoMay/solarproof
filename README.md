@@ -167,3 +167,122 @@ SolarProof does not reuse Stellar balances, claims, deployment addresses, or sta
 ## License
 
 Apache-2.0 (see `LICENSE`).
+
+## Web app
+
+**Live URL:** https://solarproof.netlify.app/
+
+The web app is a public reviewer portal with:
+- **Explore** — browse all Devnet projects with stats (capacity, evidence count, price)
+- **Evidence** — inspect evidence records, view SHA-256 commitments
+- **Proof** — program ID, RPC endpoint, verification commands
+- **About** — methodology, confidence labels, honesty rules
+
+Partner integrations visible in the web app:
+- **Supabase** — project data sync and activity logging
+- **Firecrawl** — external solar irradiance data lookup by location
+- **ElevenLabs** — AI voice narration of project details (Spanish)
+- **Pollar** — USDC payment section (requires Pollar account setup)
+
+## Android APK
+
+### Download
+
+The release APK is available as a GitHub Release asset:
+- **File:** `solarproof-release.apk`
+- **Size:** ~109 MB
+- **Architecture:** ARM64 (arm64-v8a)
+- **Signed:** Yes (RSA 2048-bit)
+- **SHA-256:** `ef52a52962b3396b6d7ca0a63830ee524001a15dffeb0c25b5cfc4df483fddb9`
+
+### Install
+
+1. Download the APK from [GitHub Releases](https://github.com/FernandoMay/solarproof/releases)
+2. On your Android device, enable "Install from unknown sources" in Settings
+3. Open the APK file and install
+4. Launch SolarProof and connect a Solana wallet (Phantom, Solflare, or Solana Mobile Wallet)
+
+### Build from source
+
+```bash
+cd apps/mobile
+npm install
+npx expo prebuild --platform android --clean
+cd android
+./gradlew assembleRelease
+# APK at: app/build/outputs/apk/release/app-release.apk
+```
+
+## E2E test results
+
+### Web app (browser automation)
+
+| Test | Result |
+|------|--------|
+| Home page loads (NikoSun design) | ✅ |
+| Explore tab (10 project cards) | ✅ |
+| Evidence tab (project evidence browser) | ✅ |
+| Proof tab (program ID, RPC, verification) | ✅ |
+| About tab (methodology, honesty rules) | ✅ |
+| Project detail (PDA, creator, capacity, price) | ✅ |
+| Evidence detail (SHA-256, issuer, artifact URI) | ✅ |
+| Verify (UNAVAILABLE on CORS-blocked URL) | ✅ |
+| Firecrawl integration (solar irradiance lookup) | ✅ |
+| ElevenLabs integration (voice narration) | ✅ |
+| Pollar section (shows "not configured" gracefully) | ✅ |
+| Mobile viewport (no horizontal overflow) | ✅ |
+| Console errors | 0 ✅ |
+
+### Package tests
+
+| Package | Tests | Result |
+|---------|-------|--------|
+| @solarproof/protocol | 4 | ✅ |
+| @solarproof/evidence | 13 | ✅ |
+| @solarproof/solana | 11 | ✅ |
+| Anchor program (localnet) | 28 | ✅ |
+
+### Typecheck
+
+| Package | Result |
+|---------|--------|
+| @solarproof/protocol | ✅ |
+| @solarproof/evidence | ✅ |
+| @solarproof/solana | ✅ |
+| @solarproof/web | ✅ |
+| @solarproof/mobile | ✅ |
+
+## Releases
+
+### v0.1.0 (Dev3pack submission)
+
+- Anchor program deployed to Solana Devnet
+- Mobile app with 11 screens
+- Web app deployed to Netlify
+- Evidence commitment verified (SHA-256 MATCH)
+- Financial E2E verified (purchase/deposit/claim/withdraw)
+- Partner integrations: Supabase ✅, Firecrawl ✅, ElevenLabs ✅, Pollar ⚠️
+
+## Environment variables
+
+### Web app (Netlify)
+
+| Variable | Required | Description |
+|----------|----------|-------------|
+| `VITE_SOLANA_CLUSTER` | Yes | `devnet` |
+| `VITE_SOLANA_RPC_URL` | Yes | `https://api.devnet.solana.com` |
+| `VITE_SOLARPROOF_PROGRAM_ID` | Yes | `BbuLUjYJTKv6QVxxaG4cCQhbiZR1DqBgYGk4RCtH22Tu` |
+| `VITE_SUPABASE_URL` | Yes | Supabase project URL |
+| `VITE_SUPABASE_ANON_KEY` | Yes | Supabase anon key |
+| `VITE_FIRECRAWL_API_KEY` | Optional | Firecrawl API key for solar data |
+| `VITE_ELEVENLABS_API_KEY` | Optional | ElevenLabs API key for voice narration |
+
+### Mobile app (Expo)
+
+| Variable | Required | Description |
+|----------|----------|-------------|
+| `EXPO_PUBLIC_SUPABASE_URL` | Optional | Supabase project URL |
+| `EXPO_PUBLIC_SUPABASE_ANON_KEY` | Optional | Supabase anon key |
+| `EXPO_PUBLIC_FIRECRAWL_API_KEY` | Optional | Firecrawl API key |
+| `EXPO_PUBLIC_ELEVENLABS_API_KEY` | Optional | ElevenLabs API key |
+| `EXPO_PUBLIC_POLLAR_API_KEY` | Optional | Pollar publishable app key |
