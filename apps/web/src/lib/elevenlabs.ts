@@ -1,6 +1,4 @@
-// ElevenLabs integration for web app - voice narration
-const ELEVENLABS_API_KEY = import.meta.env.VITE_ELEVENLABS_API_KEY || "";
-
+// ElevenLabs integration for web app - uses Netlify Function proxy (no API key in client)
 export async function generateProjectNarration(project: {
   name: string;
   locationLabel?: string;
@@ -9,10 +7,6 @@ export async function generateProjectNarration(project: {
   evidenceCount: number;
   status: string;
 }): Promise<{ audioUrl: string | null; error?: string }> {
-  if (!ELEVENLABS_API_KEY) {
-    return { audioUrl: null, error: "ElevenLabs API key not configured" };
-  }
-
   const text = `Este proyecto es ${project.name}, ubicado en ${project.locationLabel || "ubicación no proporcionada"}. ` +
     `Capacidad declarada: ${project.capacityKw ? project.capacityKw + " kilowatts" : "no proporcionada"}. ` +
     `Energía declarada: ${project.energyKwhDeclared ? project.energyKwhDeclared + " kilowatt horas" : "no proporcionada"}. ` +
@@ -22,29 +16,28 @@ export async function generateProjectNarration(project: {
     `Esto no verifica la instalación física, la autenticidad del documento, ni la producción de energía.`;
 
   try {
-    const response = await fetch("https://api.elevenlabs.io/v1/text-to-speech/EXAVITQu4vr4xnSDxMaL", {
+    const response = await fetch("/.netlify/functions/elevenlabs", {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "xi-api-key": ELEVENLABS_API_KEY,
-      },
-      body: JSON.stringify({
-        text,
-        model_id: "eleven_flash_v2_5",
-        voice_settings: {
-          stability: 0.5,
-          similarity_boost: 0.5,
-        },
-      }),
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text }),
     });
 
     if (!response.ok) {
-      const errData = await response.json().catch(() => ({}));
-      return { audioUrl: null, error: `ElevenLabs API error: ${response.status}` };
+      const data = await response.json().catch(() => ({}));
+      return { audioUrl: null, error: data.error || `API error: ${response.status}` };
     }
 
-    const arrayBuffer = await response.arrayBuffer();
-    const blob = new Blob([arrayBuffer], { type: "audio/mpeg" });
+    const data = await response.json();
+    if (!data.audioBase64) {
+      return { audioUrl: null, error: "No audio returned" };
+    }
+
+    const binaryString = atob(data.audioBase64);
+    const bytes = new Uint8Array(binaryString.length);
+    for (let i = 0; i < binaryString.length; i++) {
+      bytes[i] = binaryString.charCodeAt(i);
+    }
+    const blob = new Blob([bytes], { type: "audio/mpeg" });
     const audioUrl = URL.createObjectURL(blob);
     return { audioUrl };
   } catch (e) {
@@ -52,4 +45,4 @@ export async function generateProjectNarration(project: {
   }
 }
 
-export const isElevenLabsEnabled = (): boolean => ELEVENLABS_API_KEY.length > 0;
+export const isElevenLabsEnabled = (): boolean => true; // Always available via proxy

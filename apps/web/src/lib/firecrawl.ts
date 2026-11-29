@@ -1,6 +1,4 @@
-// Firecrawl integration for web app - solar data verification
-const FIRECRAWL_API_KEY = import.meta.env.VITE_FIRECRAWL_API_KEY || "";
-
+// Firecrawl integration for web app - uses Netlify Function proxy (no API key in client)
 export interface SolarDataResult {
   location: string;
   annualIrradiance: string | null;
@@ -17,45 +15,24 @@ export async function fetchSolarIrradiance(location: string): Promise<SolarDataR
     fetchedAt: new Date().toISOString(),
   };
 
-  if (!FIRECRAWL_API_KEY) {
-    result.error = "Firecrawl API key not configured";
-    return result;
-  }
-
   try {
-    const response = await fetch("https://api.firecrawl.dev/v1/search", {
+    const response = await fetch("/.netlify/functions/firecrawl", {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${FIRECRAWL_API_KEY}`,
-      },
-      body: JSON.stringify({
-        query: `solar irradiance ${location} kWh m2 year annual`,
-        limit: 3,
-      }),
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ location }),
     });
 
     if (!response.ok) {
-      result.error = `Firecrawl API error: ${response.status}`;
+      const data = await response.json().catch(() => ({}));
+      result.error = data.error || `API error: ${response.status}`;
       return result;
     }
 
     const data = await response.json();
-    const results = data?.data || [];
-
-    if (results.length > 0) {
-      const snippet = results[0]?.description || results[0]?.markdown || "";
-      const irradianceMatch = snippet.match(/(\d+\.?\d*)\s*kWh/i);
-      if (irradianceMatch) {
-        result.annualIrradiance = irradianceMatch[1] + " kWh/m²/year";
-      } else {
-        result.annualIrradiance = "Data found (see source)";
-      }
-      result.source = results[0]?.url || "Firecrawl Search";
-    } else {
-      result.annualIrradiance = "No data found";
-      result.source = "Firecrawl Search";
-    }
+    result.annualIrradiance = data.annualIrradiance;
+    result.source = data.source || "Firecrawl Search";
+    result.fetchedAt = data.fetchedAt || result.fetchedAt;
+    if (data.error) result.error = data.error;
   } catch (e) {
     result.error = e instanceof Error ? e.message : String(e);
   }
@@ -63,4 +40,4 @@ export async function fetchSolarIrradiance(location: string): Promise<SolarDataR
   return result;
 }
 
-export const isFirecrawlEnabled = (): boolean => FIRECRAWL_API_KEY.length > 0;
+export const isFirecrawlEnabled = (): boolean => true; // Always available via proxy
