@@ -29,6 +29,12 @@ header.top { border-bottom: 1px solid var(--border); background: rgba(255,255,25
 header.top .inner { max-width: 1080px; margin: 0 auto; padding: 14px 16px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 .brand { font-weight: 700; font-size: 18px; color: var(--text); letter-spacing: -0.3px; font-family: "Space Grotesk", sans-serif; }
 .brand-accent { color: var(--amber); }
+.brand-link { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); max-width: 100%; }
+.brand-logo { width: 36px; height: 36px; object-fit: contain; flex-shrink: 0; }
+.brand-text { display: flex; flex-direction: column; min-width: 0; }
+.brand-name { font-weight: 700; font-size: 18px; color: var(--text); letter-spacing: -0.3px; font-family: "Space Grotesk", sans-serif; line-height: 1.1; }
+.brand-sub { font-weight: 400; font-size: 12px; color: var(--muted); margin-left: 4px; }
+.brand-tag { font-size: 11px; color: var(--muted); font-weight: 400; }
 .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; border: 1px solid var(--border); font-family: "JetBrains Mono", monospace; }
 .badge.devnet { background: var(--amber-bg); color: var(--amber-text); border-color: var(--amber-border); }
 .badge.ok { background: var(--emerald-bg); color: var(--emerald-text); border-color: var(--emerald-border); }
@@ -80,3 +86,28 @@ pre { background: var(--surface2); border: 1px solid var(--border); border-radiu
 .hero-title { font-size: 28px; font-weight: 700; color: var(--text); font-family: "Space Grotesk", sans-serif; line-height: 34px; margin-bottom: 8px; }
 .hero-sub { font-size: 14px; color: var(--muted); line-height: 20px; margin-bottom: 16px; }
 .material-symbols-outlined { font-family: 'Material Symbols Outlined'; font-weight: normal; font-style: normal; font-size: 24px; line-height: 1; letter-spacing: normal; text-transform: none; display: inline-block; white-space: nowrap; word-wrap: normal; direction: ltr; -webkit-font-feature-settings: 'liga'; -moz-font-feature-settings: 'liga'; font-feature-settings: 'liga'; }
+
+/* Missing layout classes */
+.header-right { display: flex; align-items: center; gap: 10px; margin-left: auto; flex-wrap: wrap; }
+.hero { padding: 24px 0 16px; }
+.hero-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+.hero-gradient-text { background: linear-gradient(135deg, var(--emerald) 0%, var(--amber) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.protocol-bar { display: flex; gap: 24px; flex-wrap: wrap; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px; margin: 14px 0; box-shadow: 0 2px 6px var(--shadow); }
+.protocol-item { display: flex; flex-direction: column; gap: 2px; }
+.protocol-label { font-size: 10px; color: var(--muted); font-family: "JetBrains Mono", monospace; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 500; }
+.protocol-value { font-size: 16px; font-weight: 700; color: var(--text); font-family: "JetBrains Mono", monospace; }
+.section-header { margin: 24px 0 12px; }
+.section-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; color: var(--emerald-text); font-family: "JetBrains Mono", monospace; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+.dot { width: 8px; height: 8px; border-radius: 4px; background: var(--emerald); display: inline-block; }
+.stats-row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
+.stat { flex: 1; min-width: 80px; background: var(--surface2); border-radius: 8px; padding: 8px 10px; }
+.card-header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.card-icon { font-size: 24px; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; background: var(--emerald-bg); border-radius: 8px; flex-shrink: 0; }
+.card-info { flex: 1; min-width: 0; }
+.card-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border-light); }
+.project-card { text-align: left; width: 100%; cursor: pointer; border: none; font: inherit; color: inherit; }
+.project-card:hover { transform: translateY(-1px); }
+.project-detail { max-width: 100%; }
+.view-link { font-size: 12px; color: var(--emerald); font-weight: 600; }
+.btn.small { padding: 6px 10px; font-size: 12px; }
+.btn.ghost.small { background: var(--surface); }
