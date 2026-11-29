@@ -17,3 +17,13 @@
   VITE_SOLARPROOF_PROGRAM_ID = "BbuLUjYJTKv6QVxxaG4cCQhbiZR1DqBgYGk4RCtH22Tu"
   VITE_SUPABASE_URL = "https://oontohdifvrolxkofaeo.supabase.co"
   VITE_SUPABASE_ANON_KEY = "sb_publishable_A74SJJzBx6sHxSU4dDV-Ew_DuD6488t"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
