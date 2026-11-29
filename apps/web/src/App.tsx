@@ -123,6 +123,7 @@ function ProtocolStatus({ config }: { config: LoadState<ProtocolConfigAccount> }
 function ExploreView({ projects, onOpen }: { projects: LoadState<Array<ProjectAccount & { publicKey: string }>>; onOpen: (k: string) => void }) {
   if (projects.kind === "loading") return <div className="empty">Loading projects…</div>;
   if (projects.kind === "unavailable") return <div className="notice danger">Could not load projects: {projects.error}</div>;
+  if (projects.kind === "not_found") return <div className="empty">No projects registered on {CLUSTER} yet.</div>;
   if (projects.data.length === 0) return <div className="empty">No projects registered on {CLUSTER} yet.</div>;
   return (
     <>
@@ -289,7 +290,7 @@ function EvidenceView({ project, evidenceId, onBack }: { project: string; eviden
         <dt>Project</dt><dd className="mono truncate"><a className="plain" href={addressExplorer(e.project)} target="_blank" rel="noreferrer">{e.project}</a></dd>
         <dt>Type</dt><dd>{typeLabel(e.evidenceType)}</dd>
         <dt>Issuer (self-declared)</dt><dd>{e.issuerLabel || "Unknown"}</dd>
-        <dt>Submitter</dt><dd className="mono truncate"><a className="plain" href={addressExplorer(e.creator ? e.creator : e.submitter)} target="_blank" rel="noreferrer">{e.submitter}</a></dd>
+        <dt>Submitter</dt><dd className="mono truncate"><a className="plain" href={addressExplorer(e.submitter)} target="_blank" rel="noreferrer">{e.submitter}</a></dd>
         <dt>Issued at</dt><dd>{e.issuedAt !== null ? formatTs(e.issuedAt) : "Not provided"}</dd>
         <dt>Committed at</dt><dd>{formatTs(e.committedAt)}</dd>
         <dt>Version</dt><dd>{e.version}{e.supersedes ? ` (supersedes ${short(e.supersedes)})` : ""}</dd>
