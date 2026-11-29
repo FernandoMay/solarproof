@@ -34,28 +34,43 @@ export default function App() {
     <>
       <header className="top">
         <div className="inner">
-          <span className="brand">☀️ NikoSun SolarProof</span>
-          <span className="badge devnet">Solana {CLUSTER}</span>
-          <span className="badge muted mono truncate" style={{ maxWidth: 240 }} title={protocolLabel}>{short(protocolLabel)}</span>
-          <span className="spread" />
-          <button className="btn ghost" onClick={() => void reload()}>Refresh</button>
+          <a href="/" className="brand-link">
+            <img src="/solana-mobile-logo.jpg" alt="Solana Mobile" className="brand-logo" />
+            <div className="brand-text">
+              <div className="brand-name">NIKO<span className="brand-accent">SUN</span> <span className="brand-sub">SolarProof</span></div>
+              <div className="brand-tag">Powered by Solana</div>
+            </div>
+          </a>
+          <div className="header-right">
+            <span className="badge devnet">Solana {CLUSTER}</span>
+            <button className="btn ghost small" onClick={() => void reload()}>↻ Refresh</button>
+          </div>
         </div>
       </header>
 
       <div className="container">
+        {/* Hero */}
+        <section className="hero">
+          <div className="hero-badge">
+            <span className="hero-badge-dot" />
+            <span className="hero-badge-text">SOLANA {CLUSTER.toUpperCase()} • DEVNET</span>
+          </div>
+          <h1 className="hero-title">Descubre proyectos solares.{" "}<span className="hero-gradient-text">Verifica su evidencia.</span></h1>
+          <p className="hero-sub">Compra participaciones con evidencia verificable on-chain. Cada hash se comprueba en tu dispositivo.</p>
+          <div className="hero-actions">
+            <a href="#projects" className="btn">Explorar Proyectos</a>
+            <a href="/proof" className="btn ghost">Public Proof</a>
+          </div>
+        </section>
+
+        <ProtocolStatus config={config} />
+
         <nav className="tabs">
           <button className={tab === "explore" ? "active" : ""} onClick={() => { setTab("explore"); setSelectedProject(null); }}>Explore</button>
           <button className={tab === "evidence" ? "active" : ""} onClick={() => setTab("evidence")}>Evidence</button>
           <button className={tab === "proof" ? "active" : ""} onClick={() => setTab("proof")}>Proof</button>
-          <button className={tab === "about" ? "active" : ""} onClick={() => setTab("about")}>About / Methodology</button>
+          <button className={tab === "about" ? "active" : ""} onClick={() => setTab("about")}>About</button>
         </nav>
-
-        <div className="notice">
-          <strong>Discover. Verify. Participate. Prove.</strong> All records shown are <strong>Solana {CLUSTER}</strong>.
-          A hash match proves <em>file integrity against an on-chain commitment</em> — not physical installation, document authenticity, energy production, legal title, or returns.
-        </div>
-
-        <ProtocolStatus config={config} />
 
         {tab === "explore" && (
           selectedProject
@@ -84,9 +99,23 @@ function ProtocolStatus({ config }: { config: LoadState<ProtocolConfigAccount> }
   if (config.kind === "unavailable") return <div className="notice danger">RPC unavailable: {config.error}</div>;
   if (config.kind === "not_found") return <div className="notice danger">ProtocolConfig not found. Program may not be initialized on {CLUSTER}.</div>;
   return (
-    <div className="notice">
-      Protocol v{config.data.version} · {config.data.paused ? <span className="badge bad">PAUSED</span> : <span className="badge ok">ACTIVE</span>}
-      {" "}· admin <span className="mono">{short(config.data.admin)}</span> · projects {config.data.projectCount.toString()}
+    <div className="protocol-bar">
+      <div className="protocol-item">
+        <span className="protocol-label">Protocol</span>
+        <span className="protocol-value">v{config.data.version}</span>
+      </div>
+      <div className="protocol-item">
+        <span className="protocol-label">Status</span>
+        {config.data.paused ? <span className="badge bad">PAUSED</span> : <span className="badge ok">ACTIVE</span>}
+      </div>
+      <div className="protocol-item">
+        <span className="protocol-label">Projects</span>
+        <span className="protocol-value">{config.data.projectCount.toString()}</span>
+      </div>
+      <div className="protocol-item">
+        <span className="protocol-label">Admin</span>
+        <span className="mono small">{short(config.data.admin)}</span>
+      </div>
     </div>
   );
 }
@@ -94,32 +123,51 @@ function ProtocolStatus({ config }: { config: LoadState<ProtocolConfigAccount> }
 function ExploreView({ projects, onOpen }: { projects: LoadState<Array<ProjectAccount & { publicKey: string }>>; onOpen: (k: string) => void }) {
   if (projects.kind === "loading") return <div className="empty">Loading projects…</div>;
   if (projects.kind === "unavailable") return <div className="notice danger">Could not load projects: {projects.error}</div>;
-  if (projects.kind === "not_found") return <div className="empty">No projects.</div>;
   if (projects.data.length === 0) return <div className="empty">No projects registered on {CLUSTER} yet.</div>;
   return (
-    <div className="grid">
-      {projects.data.map((p) => (
-        <button key={p.publicKey} className="card" style={{ textAlign: "left" }} onClick={() => onOpen(p.publicKey)}>
-          <div className="row spread">
-            <h3>{p.name}</h3>
-            <StatusBadge status={p.status} />
-          </div>
-          <div className="sub">{p.locationLabel || "Location not provided"}</div>
-          <dl className="kv">
-            <dt>Capacity</dt><dd>{p.capacityKw !== null ? `${p.capacityKw.toString()} kW (declared)` : "Not provided"}</dd>
-            <dt>Energy</dt><dd>{p.energyKwhDeclared !== null ? `${p.energyKwhDeclared.toString()} kWh (declared)` : "Not provided"}</dd>
-            <dt>Evidence</dt><dd>{p.evidenceCount}</dd>
-            <dt>Creator</dt><dd className="mono">{short(p.creator)}</dd>
-          </dl>
-          <div className="muted small mono truncate">{p.publicKey}</div>
-        </button>
-      ))}
-    </div>
+    <>
+      <div id="projects" className="section-header">
+        <div className="section-badge"><span className="dot" /> Estado On-chain</div>
+        <h2>Proyectos Solares</h2>
+        <p className="muted">Project IDs derivados de next_project_id - 1. Sin fallback de datos para proyectos no disponibles.</p>
+      </div>
+      <div className="grid">
+        {projects.data.map((p) => (
+          <button key={p.publicKey} className="card project-card" onClick={() => onOpen(p.publicKey)}>
+            <div className="card-header">
+              <div className="card-icon">☀</div>
+              <div className="card-info">
+                <h3>{p.name}</h3>
+                <div className="sub">{p.locationLabel || "Location not provided"}</div>
+              </div>
+              <StatusBadge status={p.status} />
+            </div>
+            <div className="stats-row">
+              <div className="stat">
+                <div className="stat-label">CAPACIDAD</div>
+                <div className="stat-value">{p.capacityKw !== null ? `${p.capacityKw.toString()} kW` : "N/D"}</div>
+              </div>
+              <div className="stat">
+                <div className="stat-label">EVIDENCIA</div>
+                <div className="stat-value">{p.evidenceCount}</div>
+              </div>
+              <div className="stat">
+                <div className="stat-label">PRECIO</div>
+                <div className="stat-value">{(Number(p.priceLamports) / 1e9).toFixed(2)} SOL</div>
+              </div>
+            </div>
+            <div className="card-footer">
+              <span className="mono small truncate">{short(p.publicKey, 8)}</span>
+              <span className="view-link">Ver proyecto →</span>
+            </div>
+          </button>
+        ))}
+      </div>
+    </>
   );
 }
 
 function ProjectView({ projectKey, onBack, onOpenEvidence }: { projectKey: string; onBack: () => void; onOpenEvidence: (p: string, id: bigint) => void }) {
-  // projectKey is the PDA; derive id is unknown, so read directly
   const [state, setState] = useState<LoadState<ProjectAccount & { publicKey: string }>>({ kind: "loading" });
   const [evidence, setEvidence] = useState<LoadState<Array<EvidenceAccount & { publicKey: string }>>>({ kind: "loading" });
 
@@ -127,7 +175,7 @@ function ProjectView({ projectKey, onBack, onOpenEvidence }: { projectKey: strin
     let cancelled = false;
     void (async () => {
       try {
-        const { fetchAccountData, decodeProject, PROGRAM_ID: _ } = await import("@solarproof/solana");
+        const { fetchAccountData, decodeProject } = await import("@solarproof/solana");
         const { getRpc } = await import("./config.js");
         const acct = await fetchAccountData(getRpc(), address(projectKey));
         if (cancelled) return;
@@ -145,7 +193,7 @@ function ProjectView({ projectKey, onBack, onOpenEvidence }: { projectKey: strin
   if (state.kind === "unavailable") return <div className="notice danger">{state.error}</div>;
   const p = state.data;
   return (
-    <section className="card">
+    <section className="card project-detail">
       <div className="row spread"><button className="btn ghost" onClick={onBack}>← Back</button><StatusBadge status={p.status} /></div>
       <h1>{p.name}</h1>
       <div className="muted">{p.locationLabel || "Location not provided"}</div>
@@ -164,10 +212,8 @@ function ProjectView({ projectKey, onBack, onOpenEvidence }: { projectKey: strin
         <dt>Mín. compra</dt><dd>{p.minPurchase.toString()}</dd>
         <dt>Ventas acum.</dt><dd>{(Number(p.salesBalance) / 1e9).toFixed(4)} SOL</dd>
         <dt>Ingresos totales</dt><dd>{(Number(p.totalRevenue) / 1e9).toFixed(4)} SOL</dd>
-      <dt>Confidence</dt><dd><span className="badge warn">Creator-declared</span></dd>
+        <dt>Confidence</dt><dd><span className="badge warn">Creator-declared</span></dd>
       </dl>
-      <h2>Contribuir con Pollar (USDC)</h2>
-      <PollarPaymentSection projectPda={p.publicKey} projectName={p.name} recipient={p.creator} />
       {p.descriptionUri && <p className="small muted mono truncate">description: {p.descriptionUri}</p>}
       <div className="notice">Capacity and energy values are <strong>creator-declared</strong>. SolarProof does not independently verify the physical installation or production.</div>
 
@@ -181,6 +227,9 @@ function ProjectView({ projectKey, onBack, onOpenEvidence }: { projectKey: strin
           <div className="mono small truncate">sha256: {e.sha256Hex}</div>
         </button>
       ))}
+
+      <h2>Pagar con Pollar (USDC)</h2>
+      <PollarPaymentSection projectPda={p.publicKey} projectName={p.name} recipient={p.creator} />
     </section>
   );
 }
@@ -240,7 +289,7 @@ function EvidenceView({ project, evidenceId, onBack }: { project: string; eviden
         <dt>Project</dt><dd className="mono truncate"><a className="plain" href={addressExplorer(e.project)} target="_blank" rel="noreferrer">{e.project}</a></dd>
         <dt>Type</dt><dd>{typeLabel(e.evidenceType)}</dd>
         <dt>Issuer (self-declared)</dt><dd>{e.issuerLabel || "Unknown"}</dd>
-        <dt>Submitter</dt><dd className="mono truncate"><a className="plain" href={addressExplorer(e.submitter)} target="_blank" rel="noreferrer">{e.submitter}</a></dd>
+        <dt>Submitter</dt><dd className="mono truncate"><a className="plain" href={addressExplorer(e.creator ? e.creator : e.submitter)} target="_blank" rel="noreferrer">{e.submitter}</a></dd>
         <dt>Issued at</dt><dd>{e.issuedAt !== null ? formatTs(e.issuedAt) : "Not provided"}</dd>
         <dt>Committed at</dt><dd>{formatTs(e.committedAt)}</dd>
         <dt>Version</dt><dd>{e.version}{e.supersedes ? ` (supersedes ${short(e.supersedes)})` : ""}</dd>
@@ -265,7 +314,7 @@ function EvidenceView({ project, evidenceId, onBack }: { project: string; eviden
         <button className="btn" onClick={() => void runVerify()}>Verify on this device</button>
       </div>
       {verify && (
-        <div className={`notice ${verify.status === "MATCH" ? "" : "danger"}`} style={{ marginTop: 12 }}>
+        <div className={`notice ${verify.status === "MATCH" ? "success" : "danger"}`} style={{ marginTop: 12 }}>
           <strong>{verify.status}</strong>
           {verify.status === "MATCH" && <div className="small">{verify.caveat}</div>}
           {verify.expectedDigest && <div className="mono small truncate">expected: {verify.expectedDigest}</div>}
@@ -312,10 +361,10 @@ function AboutView() {
   return (
     <section className="card">
       <h1>About / Methodology</h1>
-      <p><strong>NikoSun SolarProof</strong> is a Solana Mobile + Solana Devnet experience converting solar projects into inspectable, evidence-backed records. It is a <strong>new Solana implementation informed by the existing NikoSun Stellar prototype</strong>; it does not migrate Stellar balances or claims.</p>
+      <p><strong>NikoSun SolarProof</strong> is a Solana Mobile + Solana Devnet experience for discovering solar projects and verifying the integrity of their evidence. It is a new Solana implementation informed by the existing NikoSun Stellar prototype; it does not migrate Stellar balances or claims.</p>
       <h2>What a commitment proves</h2>
       <ul>
-        <li>A specific wallet committed a 32-byte SHA-256 digest + compact metadata to a Solana program at a specific slot/transaction.</li>
+        <li>A specific wallet committed a 32-byte SHA-256 digest + compact metadata to a Solana program at a specific transaction.</li>
         <li>If you obtain the exact source bytes, you can independently recompute the digest and compare.</li>
       </ul>
       <h2>What it does NOT prove</h2>
@@ -329,11 +378,11 @@ function AboutView() {
       <p className="mono small">MATCH · MISMATCH · UNAVAILABLE · INVALID_METADATA · NOT_COMMITTED</p>
       <p className="small muted">MATCH = integrity match only; does not certify factual accuracy.</p>
       <h2>Confidence labels</h2>
-      <p className="small">Creator-declared · Document-supported · Independently attested · Unknown. MVP records are creator-submitted.</p>
+      <p className="small">Creator-declared · Document-supported · Independently attested · Unknown. Unknown values are shown as "Not provided", never as 0.</p>
       <h2>Mobile-first</h2>
       <p className="small">The companion Android app (Solana Mobile) reproduces discover → verify → connect wallet → commit evidence on Devnet → prove, in under two minutes. See <span className="mono">apps/mobile</span>.</p>
       <h2>Honesty</h2>
-      <p className="small">Unknown values are shown as “Not provided”, never as 0. Failed RPC and not-found states are explicit. Nothing here is investment advice or a real-money product.</p>
+      <p className="small">Unknown values are shown as "Not provided", never as 0. Failed RPC and not-found states are explicit. Nothing here is investment advice or a real-money product.</p>
     </section>
   );
 }
