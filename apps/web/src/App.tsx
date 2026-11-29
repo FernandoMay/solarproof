@@ -44,7 +44,10 @@ export default function App() {
             </div>
           </a>
           <div className="header-right">
-            <span className="badge devnet">Solana {CLUSTER}</span>
+            <span className="network-indicator devnet"><span className="dot" /> {CLUSTER}</span>
+            <button className="wallet-btn" title="Connect Solana wallet (mobile app)">
+              🔗 Connect Wallet
+            </button>
             <button className="btn ghost small" onClick={() => void reload()}>↻ Refresh</button>
           </div>
         </div>
@@ -57,21 +60,37 @@ export default function App() {
             <span className="hero-badge-dot" />
             <span className="hero-badge-text">SOLANA {CLUSTER.toUpperCase()} • DEVNET</span>
           </div>
-          <h1 className="hero-title">Descubre proyectos solares.{" "}<span className="hero-gradient-text">Verifica su evidencia.</span></h1>
-          <p className="hero-sub">Compra participaciones con evidencia verificable on-chain. Cada hash se comprueba en tu dispositivo.</p>
+          <h1 className="hero-title">Discover solar projects.{" "}<span className="hero-gradient-text">Verify their evidence.</span></h1>
+          <p className="hero-sub">Inspect on-chain commitments, verify SHA-256 hashes locally, and participate in solar projects — all on Solana Devnet.</p>
           <div className="hero-actions">
-            <a href="#projects" className="btn">Explorar Proyectos</a>
-            <a href="/proof" className="btn ghost">Public Proof</a>
+            <a href="#projects" className="btn">Explore Projects</a>
+            <a href="#proof" className="btn ghost">Public Proof</a>
           </div>
+          {config.kind === "ok" && (
+            <div className="hero-stats">
+              <div className="hero-stat">
+                <span className="hero-stat-value">{config.data.projectCount.toString()}</span>
+                <span className="hero-stat-label">Projects</span>
+              </div>
+              <div className="hero-stat">
+                <span className="hero-stat-value">v{config.data.version}</span>
+                <span className="hero-stat-label">Protocol</span>
+              </div>
+              <div className="hero-stat">
+                <span className="hero-stat-value">{config.data.paused ? "Paused" : "Active"}</span>
+                <span className="hero-stat-label">Status</span>
+              </div>
+            </div>
+          )}
         </section>
 
-        <ProtocolStatus config={config} />
+        <ProtocolStatus config={config} onRetry={() => void reload()} />
 
-        <nav className="tabs">
-          <button className={tab === "explore" ? "active" : ""} onClick={() => { setTab("explore"); setSelectedProject(null); }}>Explore</button>
-          <button className={tab === "evidence" ? "active" : ""} onClick={() => setTab("evidence")}>Evidence</button>
-          <button className={tab === "proof" ? "active" : ""} onClick={() => setTab("proof")}>Proof</button>
-          <button className={tab === "about" ? "active" : ""} onClick={() => setTab("about")}>About</button>
+        <nav className="tabs" role="tablist" aria-label="Main navigation">
+          <button role="tab" aria-selected={tab === "explore"} className={tab === "explore" ? "active" : ""} onClick={() => { setTab("explore"); setSelectedProject(null); }}>Explore</button>
+          <button role="tab" aria-selected={tab === "evidence"} className={tab === "evidence" ? "active" : ""} onClick={() => setTab("evidence")}>Evidence</button>
+          <button role="tab" aria-selected={tab === "proof"} className={tab === "proof" ? "active" : ""} onClick={() => setTab("proof")}>Proof</button>
+          <button role="tab" aria-selected={tab === "about"} className={tab === "about" ? "active" : ""} onClick={() => setTab("about")}>About</button>
         </nav>
 
         {tab === "explore" && (
@@ -79,7 +98,7 @@ export default function App() {
             ? <ProjectView key={selectedProject} projectKey={selectedProject}
                 onBack={() => setSelectedProject(null)}
                 onOpenEvidence={(p, id) => { setSelectedEvidence({ project: p, evidenceId: id }); setTab("evidence"); }} />
-            : <ExploreView projects={projects} onOpen={(k) => setSelectedProject(k)} />
+            : <ExploreView projects={projects} onOpen={(k) => setSelectedProject(k)} onRetry={() => void reload()} />
         )}
 
         {tab === "evidence" && (
@@ -92,13 +111,53 @@ export default function App() {
 
         {tab === "about" && <AboutView />}
       </div>
+
+      <footer className="site-footer">
+        <div className="inner">
+          <div>
+            <h4>SolarProof</h4>
+            <a href="https://github.com/FernandoMay/solarproof" target="_blank" rel="noreferrer">GitHub</a>
+            <a href="https://solarproof.netlify.app/" target="_blank" rel="noreferrer">Web App</a>
+            <a href="https://explorer.solana.com/?cluster=devnet" target="_blank" rel="noreferrer">Solana Explorer</a>
+          </div>
+          <div>
+            <h4>Resources</h4>
+            <a href="https://github.com/FernandoMay/solarproof#readme" target="_blank" rel="noreferrer">Documentation</a>
+            <a href="https://github.com/FernandoMay/solarproof/releases" target="_blank" rel="noreferrer">Releases</a>
+            <a href="https://github.com/FernandoMay/solarproof/blob/main/PROTOCOL.md" target="_blank" rel="noreferrer">Protocol Spec</a>
+          </div>
+          <div>
+            <h4>Network</h4>
+            <span className="network-indicator devnet"><span className="dot" /> Solana Devnet</span>
+            <p className="small muted" style={{ marginTop: 8 }}>Program: BbuLUjYJ...22Tu</p>
+          </div>
+          <div className="copyright">
+            SolarProof — Devnet only. No real-money investment. Creator-declared data, not independently verified. Apache-2.0.
+          </div>
+        </div>
+      </footer>
     </>
   );
 }
 
-function ProtocolStatus({ config }: { config: LoadState<ProtocolConfigAccount> }) {
-  if (config.kind === "loading") return <div className="notice">Loading protocol status…</div>;
-  if (config.kind === "unavailable") return <div className="notice danger">RPC unavailable: {config.error}</div>;
+function ProtocolStatus({ config, onRetry }: { config: LoadState<ProtocolConfigAccount>; onRetry: () => void }) {
+  if (config.kind === "loading") return (
+    <div className="protocol-bar">
+      {[1,2,3,4].map(i => (
+        <div key={i} className="protocol-item">
+          <div className="skeleton skeleton-text" style={{ width: 60 }} />
+          <div className="skeleton skeleton-text" style={{ width: 40, height: 20 }} />
+        </div>
+      ))}
+    </div>
+  );
+  if (config.kind === "unavailable") return (
+    <div className="error-state">
+      <h3>RPC unavailable</h3>
+      <p>{config.error}</p>
+      <button className="btn ghost small" onClick={onRetry}>Retry</button>
+    </div>
+  );
   if (config.kind === "not_found") return <div className="notice danger">ProtocolConfig not found. Program may not be initialized on {CLUSTER}.</div>;
   return (
     <div className="protocol-bar">
@@ -122,11 +181,40 @@ function ProtocolStatus({ config }: { config: LoadState<ProtocolConfigAccount> }
   );
 }
 
-function ExploreView({ projects, onOpen }: { projects: LoadState<Array<ProjectAccount & { publicKey: string }>>; onOpen: (k: string) => void }) {
-  if (projects.kind === "loading") return <div className="empty">Loading projects…</div>;
-  if (projects.kind === "unavailable") return <div className="notice danger">Could not load projects: {projects.error}</div>;
-  if (projects.kind === "not_found") return <div className="empty">No projects registered on {CLUSTER} yet.</div>;
-  if (projects.data.length === 0) return <div className="empty">No projects registered on {CLUSTER} yet.</div>;
+function ExploreView({ projects, onOpen, onRetry }: { projects: LoadState<Array<ProjectAccount & { publicKey: string }>>; onOpen: (k: string) => void; onRetry: () => void }) {
+  if (projects.kind === "loading") return (
+    <div className="grid">
+      {[1,2,3].map(i => (
+        <div key={i} className="card skeleton-card">
+          <div className="skeleton skeleton-title" />
+          <div className="skeleton skeleton-text" style={{ width: "80%" }} />
+          <div className="skeleton skeleton-text" style={{ width: "60%" }} />
+          <div className="skeleton skeleton-text" style={{ width: "40%" }} />
+        </div>
+      ))}
+    </div>
+  );
+  if (projects.kind === "unavailable") return (
+    <div className="error-state">
+      <h3>Could not load projects</h3>
+      <p>{projects.error}</p>
+      <button className="btn ghost small" onClick={onRetry}>Retry</button>
+    </div>
+  );
+  if (projects.kind === "not_found") return (
+    <div className="empty-state">
+      <div className="icon">☀</div>
+      <h3>No projects yet</h3>
+      <p>No solar projects are registered on {CLUSTER}. Check back later or create one via the mobile app.</p>
+    </div>
+  );
+  if (projects.data.length === 0) return (
+    <div className="empty-state">
+      <div className="icon">☀</div>
+      <h3>No projects yet</h3>
+      <p>No solar projects are registered on {CLUSTER}. Check back later or create one via the mobile app.</p>
+    </div>
+  );
   return (
     <>
       <div id="projects" className="section-header">
@@ -166,6 +254,31 @@ function ExploreView({ projects, onOpen }: { projects: LoadState<Array<ProjectAc
           </button>
         ))}
       </div>
+
+      <footer className="site-footer">
+        <div className="inner">
+          <div>
+            <h4>SolarProof</h4>
+            <a href="https://github.com/FernandoMay/solarproof" target="_blank" rel="noreferrer">GitHub</a>
+            <a href="https://solarproof.netlify.app/" target="_blank" rel="noreferrer">Web App</a>
+            <a href="https://explorer.solana.com/?cluster=devnet" target="_blank" rel="noreferrer">Solana Explorer</a>
+          </div>
+          <div>
+            <h4>Resources</h4>
+            <a href="https://github.com/FernandoMay/solarproof#readme" target="_blank" rel="noreferrer">Documentation</a>
+            <a href="https://github.com/FernandoMay/solarproof/releases" target="_blank" rel="noreferrer">Releases</a>
+            <a href="https://github.com/FernandoMay/solarproof/blob/main/PROTOCOL.md" target="_blank" rel="noreferrer">Protocol Spec</a>
+          </div>
+          <div>
+            <h4>Network</h4>
+            <span className="network-indicator devnet"><span className="dot" /> Solana Devnet</span>
+            <p className="small muted" style={{ marginTop: 8 }}>Program: BbuLUjYJ...22Tu</p>
+          </div>
+          <div className="copyright">
+            SolarProof — Devnet only. No real-money investment. Creator-declared data, not independently verified. Apache-2.0.
+          </div>
+        </div>
+      </footer>
     </>
   );
 }
@@ -196,9 +309,28 @@ function ProjectView({ projectKey, onBack, onOpenEvidence }: { projectKey: strin
     return () => { cancelled = true; };
   }, [projectKey]);
 
-  if (state.kind === "loading") return <div className="empty">Loading project…</div>;
-  if (state.kind === "not_found") return <div className="empty">Project not found. <button className="btn ghost" onClick={onBack}>Back</button></div>;
-  if (state.kind === "unavailable") return <div className="notice danger">{state.error}</div>;
+  if (state.kind === "loading") return (
+    <div className="card project-detail">
+      <div className="skeleton skeleton-title" style={{ width: "40%" }} />
+      <div className="skeleton skeleton-text" style={{ width: "60%" }} />
+      <div className="skeleton skeleton-text" style={{ width: "100%", height: 200, marginTop: 16 }} />
+    </div>
+  );
+  if (state.kind === "not_found") return (
+    <div className="empty-state">
+      <div className="icon">🔍</div>
+      <h3>Project not found</h3>
+      <p>The requested project does not exist on {CLUSTER}.</p>
+      <button className="btn ghost" onClick={onBack}>← Back to Explore</button>
+    </div>
+  );
+  if (state.kind === "unavailable") return (
+    <div className="error-state">
+      <h3>Could not load project</h3>
+      <p>{state.error}</p>
+      <button className="btn ghost small" onClick={onBack}>← Back</button>
+    </div>
+  );
   const p = state.data;
   return (
     <section className="card project-detail">
@@ -308,7 +440,13 @@ function ProjectView({ projectKey, onBack, onOpenEvidence }: { projectKey: strin
 }
 
 function EvidenceBrowser({ projects, onOpen }: { projects: LoadState<Array<ProjectAccount & { publicKey: string }>>; onOpen: (p: string, id: bigint) => void }) {
-  if (projects.kind !== "ok") return <div className="empty">Load a project in Explore to see its evidence.</div>;
+  if (projects.kind !== "ok") return (
+    <div className="empty-state">
+      <div className="icon">📄</div>
+      <h3>No evidence to browse</h3>
+      <p>Select a project in Explore to view its evidence records.</p>
+    </div>
+  );
   return (
     <section className="card">
       <h2>Evidence</h2>
@@ -334,9 +472,27 @@ function EvidenceView({ project, evidenceId, onBack }: { project: string; eviden
     return () => { cancelled = true; };
   }, [project, evidenceId]);
 
-  if (state.kind === "loading") return <div className="empty">Loading evidence…</div>;
-  if (state.kind === "not_found") return <div className="empty">Evidence not found. <button className="btn ghost" onClick={onBack}>Back</button></div>;
-  if (state.kind === "unavailable") return <div className="notice danger">{state.error}</div>;
+  if (state.kind === "loading") return (
+    <div className="card">
+      <div className="skeleton skeleton-title" style={{ width: "40%" }} />
+      <div className="skeleton skeleton-text" style={{ width: "100%", height: 200, marginTop: 16 }} />
+    </div>
+  );
+  if (state.kind === "not_found") return (
+    <div className="empty-state">
+      <div className="icon">📄</div>
+      <h3>Evidence not found</h3>
+      <p>The requested evidence record does not exist.</p>
+      <button className="btn ghost" onClick={onBack}>← Back</button>
+    </div>
+  );
+  if (state.kind === "unavailable") return (
+    <div className="error-state">
+      <h3>Could not load evidence</h3>
+      <p>{state.error}</p>
+      <button className="btn ghost small" onClick={onBack}>← Back</button>
+    </div>
+  );
   const e = state.data;
 
   async function runVerify() {
@@ -401,7 +557,7 @@ function EvidenceView({ project, evidenceId, onBack }: { project: string; eviden
 
 function ProofView({ config, programId, cluster, rpcUrl }: { config: LoadState<ProtocolConfigAccount>; programId: string; cluster: string; rpcUrl: string }) {
   return (
-    <section className="card">
+    <section className="card" id="proof">
       <h1>Public proof</h1>
       <p className="muted">Everything SolarProof records is readable directly from Solana RPC — no indexer is the source of truth.</p>
       <dl className="kv">
