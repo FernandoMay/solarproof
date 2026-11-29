@@ -8,6 +8,8 @@ import {
 import type { ProjectAccount, EvidenceAccount, ProtocolConfigAccount } from "@solarproof/solana";
 import { PROGRAM_ID, CLUSTER, RPC_URL } from "./config.js";
 import { PollarPaymentSection } from "./PollarIntegration.js";
+import { fetchSolarIrradiance, isFirecrawlEnabled, type SolarDataResult } from "./lib/firecrawl.js";
+import { generateProjectNarration, isElevenLabsEnabled } from "./lib/elevenlabs.js";
 
 type Tab = "explore" | "evidence" | "proof" | "about";
 
@@ -171,6 +173,11 @@ function ExploreView({ projects, onOpen }: { projects: LoadState<Array<ProjectAc
 function ProjectView({ projectKey, onBack, onOpenEvidence }: { projectKey: string; onBack: () => void; onOpenEvidence: (p: string, id: bigint) => void }) {
   const [state, setState] = useState<LoadState<ProjectAccount & { publicKey: string }>>({ kind: "loading" });
   const [evidence, setEvidence] = useState<LoadState<Array<EvidenceAccount & { publicKey: string }>>>({ kind: "loading" });
+  const [solarData, setSolarData] = useState<SolarDataResult | null>(null);
+  const [loadingSolar, setLoadingSolar] = useState(false);
+  const [narrationUrl, setNarrationUrl] = useState<string | null>(null);
+  const [loadingNarration, setLoadingNarration] = useState(false);
+  const [narrationError, setNarrationError] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -228,6 +235,71 @@ function ProjectView({ projectKey, onBack, onOpenEvidence }: { projectKey: strin
           <div className="mono small truncate">sha256: {e.sha256Hex}</div>
         </button>
       ))}
+
+      <h2>Integraciones de partners</h2>
+      {isFirecrawlEnabled() && (
+        <div style={{ marginBottom: 12 }}>
+          <button className="btn ghost small" disabled={loadingSolar} onClick={async () => {
+            if (!p.locationLabel) return;
+            setLoadingSolar(true);
+            try {
+              const data = await fetchSolarIrradiance(p.locationLabel);
+              setSolarData(data);
+            } catch (e) {
+              console.error("Firecrawl error:", e);
+            } finally { setLoadingSolar(false); }
+          }}>
+            {loadingSolar ? "Consultando Firecrawl…" : "🔍 Verificar con datos externos (Firecrawl)"}
+          </button>
+        </div>
+      )}
+      {solarData && (
+        <div className="card" style={{ marginBottom: 12 }}>
+          <h3>Datos externos (Firecrawl)</h3>
+          <dl className="kv">
+            <dt>Ubicación</dt><dd>{solarData.location}</dd>
+            <dt>Irradiancia anual</dt><dd>{solarData.annualIrradiance ? solarData.annualIrradiance : "No disponible"}</dd>
+            <dt>Fuente</dt><dd className="small muted">{solarData.source}</dd>
+          </dl>
+          {solarData.error && <div className="notice danger">{solarData.error}</div>}
+          <div className="small muted">Datos externos — no son verificación independiente.</div>
+        </div>
+      )}
+
+      {isElevenLabsEnabled() && (
+        <div style={{ marginBottom: 12 }}>
+          <button className="btn ghost small" disabled={loadingNarration} onClick={async () => {
+            setLoadingNarration(true);
+            setNarrationError(null);
+            try {
+              const res = await generateProjectNarration({
+                name: p.name,
+                locationLabel: p.locationLabel || undefined,
+                capacityKw: p.capacityKw ? Number(p.capacityKw) : null,
+                energyKwhDeclared: p.energyKwhDeclared ? Number(p.energyKwhDeclared) : null,
+                evidenceCount: p.evidenceCount,
+                status: p.status,
+              });
+              if (res.audioUrl) {
+                setNarrationUrl(res.audioUrl);
+              } else {
+                setNarrationError(res.error || "Error generando narración");
+              }
+            } finally { setLoadingNarration(false); }
+          }}>
+            {loadingNarration ? "Generando voz…" : "🔊 Escuchar explicación (ElevenLabs)"}
+          </button>
+        </div>
+      )}
+      {narrationUrl && (
+        <div className="notice success" style={{ marginBottom: 12 }}>
+          <strong>Narración generada por ElevenLabs.</strong>
+          <audio controls src={narrationUrl} style={{ width: "100%", marginTop: 8 }} />
+        </div>
+      )}
+      {narrationError && (
+        <div className="notice danger" style={{ marginBottom: 12 }}>{narrationError}</div>
+      )}
 
       <h2>Pagar con Pollar (USDC)</h2>
       <PollarPaymentSection projectPda={p.publicKey} projectName={p.name} recipient={p.creator} />
