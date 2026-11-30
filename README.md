@@ -99,7 +99,7 @@ Financial Vault seeds: `[b"vault", project_pubkey]`.
 
 ### Solana Mobile
 
-Android-first with Mobile Wallet Adapter, explicit user approval per transaction, cluster/program-ID validation, reconcile-before-retry on timeout, and native-device E2E coverage.
+Android-first with Mobile Wallet Adapter, explicit user approval per transaction, cluster/program-ID validation, reconcile-before-retry on timeout, and native-device E2E coverage (planned, not yet executed on physical device).
 
 ## Build & test
 
