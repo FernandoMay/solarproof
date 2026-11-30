@@ -515,9 +515,31 @@ function EvidenceView({ project, evidenceId, onBack }: { project: string; eviden
       fetchArtifact: async () => {
         if (file) return file;
         if (!artifactUrl) return null;
-        const res = await fetch(artifactUrl);
-        if (!res.ok) return null;
-        return new Uint8Array(await res.arrayBuffer());
+        try {
+          const res = await fetch("/.netlify/functions/fetch-artifact", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ url: artifactUrl }),
+          });
+          if (!res.ok) return null;
+          const data = await res.json();
+          if (!data.data) return null;
+          const binaryString = atob(data.data);
+          const bytes = new Uint8Array(binaryString.length);
+          for (let i = 0; i < binaryString.length; i++) {
+            bytes[i] = binaryString.charCodeAt(i);
+          }
+          return bytes;
+        } catch {
+          // Fallback to direct fetch (may fail on CORS)
+          try {
+            const res = await fetch(artifactUrl);
+            if (!res.ok) return null;
+            return new Uint8Array(await res.arrayBuffer());
+          } catch {
+            return null;
+          }
+        }
       },
     });
     setVerify(r);
