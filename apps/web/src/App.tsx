@@ -19,6 +19,17 @@ export default function App() {
   const [projects, setProjects] = useState<LoadState<Array<ProjectAccount & { publicKey: string }>>>({ kind: "loading" });
   const [selectedProject, setSelectedProject] = useState<string | null>(null);
   const [selectedEvidence, setSelectedEvidence] = useState<{ project: string; evidenceId: bigint } | null>(null);
+  const [theme, setTheme] = useState<"light" | "dark">(() => {
+    if (typeof window !== "undefined") {
+      return (localStorage.getItem("solarproof-theme") as "light" | "dark") || "light";
+    }
+    return "light";
+  });
+
+  useEffect(() => {
+    document.documentElement.setAttribute("data-theme", theme);
+    localStorage.setItem("solarproof-theme", theme);
+  }, [theme]);
 
   const reload = useCallback(async () => {
     setConfig({ kind: "loading" });
@@ -47,6 +58,9 @@ export default function App() {
             <span className="network-indicator devnet"><span className="dot" /> {CLUSTER}</span>
             <button className="wallet-btn" title="Connect Solana wallet (mobile app)">
               🔗 Connect Wallet
+            </button>
+            <button className="theme-toggle" onClick={() => setTheme(t => t === "light" ? "dark" : "light")} title="Toggle dark mode">
+              {theme === "light" ? "🌙" : "☀️"}
             </button>
             <button className="btn ghost small" onClick={() => void reload()}>↻ Refresh</button>
           </div>
