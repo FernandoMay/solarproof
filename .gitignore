@@ -10,3 +10,9 @@ target/
 *.keypair.json
 .DS_Store
 coverage/
+index.android.bundle
+
+# Android build artifacts (contain bundled secrets)
+apps/mobile/android/app/build/
+apps/mobile/android/app/src/main/assets/index.android.bundle
+apps/mobile/android/.gradle/
